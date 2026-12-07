@@ -1,0 +1,33 @@
+# Dependabot version updates: one grouped PR per ecosystem each Monday.
+# npm is left out on purpose: the plugin JS bundles under plugin/*/assets are
+# committed prebuilt and go:embed serves them, so a package.json bump without a
+# rebuild would change nothing that ships.
+# npm vulnerabilities still get PRs through Dependabot security updates.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directories:
+      - "/"
+      - "/site"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      # A gofastr bump usually needs a port of renamed APIs, so it gets its
+      # own PR instead of holding back the routine updates.
+      gofastr:
+        patterns: ["github.com/DonaldMurillo/gofastr*"]
+      go-deps:
+        patterns: ["*"]
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      github-actions:
+        patterns: ["*"]

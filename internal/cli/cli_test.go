@@ -345,7 +345,7 @@ func TestGeneratedRouterSmoke(t *testing.T) {
 	if !strings.Contains(string(html), "Getting started") {
 		t.Fatalf("rendered page did not contain title")
 	}
-	for _, marker := range []string{"ui-sidebar", "data-fui-open=\"fastr-docs-sections\"", "fastr-docs-command-trigger", "ui-doc-layout", "ui-anchored-rail", "data-fui-scrollspy", "/docs/getting-started", "/api-reference"} {
+	for _, marker := range []string{"fui-sidebar", "data-cui-open=\"fastr-docs-sections\"", "fastr-docs-command-trigger", "fastr-docs-doc-layout", "fui-anchored-rail", "data-hui-rail", "/docs/getting-started", "/api-reference"} {
 		if !strings.Contains(string(html), marker) {
 			t.Fatalf("rendered navigation missing %%q", marker)
 		}
@@ -368,13 +368,13 @@ func TestGeneratedLiveHostRoutes(t *testing.T) {
 		path   string
 		marker string
 	}{
-		{path: "/", marker: "ui-sidebar"},
-		{path: "/docs/getting-started", marker: "data-fui-scrollspy"},
+		{path: "/", marker: "fui-sidebar"},
+		{path: "/docs/getting-started", marker: "data-hui-rail"},
 		{path: "/__fastr-docs/docs.js", marker: "initTocSelect"},
 		{path: "/__fastr-docs/openapi.js", marker: "data-openapi-filter"},
 		{path: "/__fastr-docs/manifest.json", marker: "fastr-docs/v1"},
-		{path: "/core-ui/widget/fastr-docs-sections/chrome", marker: "ui-sidebar"},
-		{path: "/__gofastr/runtime/scrollspy.js", marker: "data-fui-scrollspy"},
+		{path: "/core-ui/widget/fastr-docs-sections/chrome", marker: "fui-sidebar"},
+		{path: "/__gofastr/runtime/headless-rail.js", marker: "data-hui-rail"},
 		{path: "/__gofastr/widgets", marker: "fastr-docs-sections"},
 		{path: "/manifest.webmanifest", marker: "icon-192.png"},
 		{path: "/llms.txt", marker: "## When to use"},
@@ -433,7 +433,7 @@ func TestGeneratedLiveHostRoutes(t *testing.T) {
 	if err := Run([]string{"export", target, "--out", "dist"}, &exportOutput, &exportOutput); err != nil {
 		t.Fatalf("generated static export: %v\n%s", err, exportOutput.String())
 	}
-	for _, name := range []string{"index.html", "404.html", "404.css", filepath.Join("docs", "index.html"), filepath.Join("docs", "getting-started", "index.html"), filepath.Join("api-reference", "index.html"), filepath.Join("blog", "index.html"), filepath.Join("blog", "search", "index.html"), filepath.Join("blog", "archive", "index.html"), filepath.Join("blog", "tags", "index.html"), filepath.Join("blog", "authors", "index.html"), "manifest.webmanifest", "service-worker.js", "sitemap.xml", "robots.txt", "llms.txt", filepath.Join(".well-known", "agent-card.json"), filepath.Join("assets", "favicon.svg"), filepath.Join("__gofastr", "icons", "icon-192.png"), filepath.Join("__gofastr", "icons", "icon-512.png"), filepath.Join("__gofastr", "widgets.json"), filepath.Join("__gofastr", "runtime", "scrollspy.js"), filepath.Join("__gofastr", "pwa", "register.js"), filepath.Join("__gofastr", "pwa", "offline", "index.html"), filepath.Join("core-ui", "widget", "fastr-docs-sections", "chrome"), filepath.Join("core-ui", "widget", "fastr-docs-blog-sections", "chrome"), filepath.Join("__fastr-docs", "docs.js"), filepath.Join("__fastr-docs", "openapi.js"), filepath.Join("__fastr-docs", "search.json"), filepath.Join("__fastr-docs", "manifest.json")} {
+	for _, name := range []string{"index.html", "404.html", "404.css", filepath.Join("docs", "index.html"), filepath.Join("docs", "getting-started", "index.html"), filepath.Join("api-reference", "index.html"), filepath.Join("blog", "index.html"), filepath.Join("blog", "search", "index.html"), filepath.Join("blog", "archive", "index.html"), filepath.Join("blog", "tags", "index.html"), filepath.Join("blog", "authors", "index.html"), "manifest.webmanifest", "service-worker.js", "sitemap.xml", "robots.txt", "llms.txt", filepath.Join(".well-known", "agent-card.json"), filepath.Join("assets", "favicon.svg"), filepath.Join("__gofastr", "icons", "icon-192.png"), filepath.Join("__gofastr", "icons", "icon-512.png"), filepath.Join("__gofastr", "widgets.json"), filepath.Join("__gofastr", "runtime", "headless-rail.js"), filepath.Join("__gofastr", "pwa", "register.js"), filepath.Join("__gofastr", "pwa", "offline", "index.html"), filepath.Join("core-ui", "widget", "fastr-docs-sections", "chrome"), filepath.Join("core-ui", "widget", "fastr-docs-blog-sections", "chrome"), filepath.Join("__fastr-docs", "docs.js"), filepath.Join("__fastr-docs", "openapi.js"), filepath.Join("__fastr-docs", "search.json"), filepath.Join("__fastr-docs", "manifest.json")} {
 		if _, err := os.Stat(filepath.Join(dist, name)); err != nil {
 			t.Fatalf("static export missing %s: %v", name, err)
 		}
@@ -449,8 +449,14 @@ func TestGeneratedLiveHostRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(serviceWorker), "gofastr-pwa-static-") || !strings.Contains(string(serviceWorker), "/__fastr-docs/docs.js") || !strings.Contains(string(serviceWorker), "/__fastr-docs/openapi.js") || !strings.Contains(string(serviceWorker), "/__fastr-docs/search.json") || !strings.Contains(string(serviceWorker), "/__fastr-docs/manifest.json") || !strings.Contains(string(serviceWorker), "fastr-docs-sections/chrome") || !strings.Contains(string(serviceWorker), "runtime/scrollspy.js") {
-		t.Fatal("static PWA service worker did not precache the OpenAPI runtime")
+	for _, marker := range []string{
+		"gofastr-pwa-static-", "/__fastr-docs/docs.js", "/__fastr-docs/openapi.js",
+		"/__fastr-docs/search.json", "/__fastr-docs/manifest.json",
+		"/__gofastr/widgets.json", "/__gofastr/runtime/headless-rail.js",
+	} {
+		if !strings.Contains(string(serviceWorker), marker) {
+			t.Errorf("static PWA service worker missing %q", marker)
+		}
 	}
 	searchIndex, err := os.ReadFile(filepath.Join(dist, "__fastr-docs", "search.json"))
 	if err != nil {

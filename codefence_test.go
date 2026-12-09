@@ -93,7 +93,7 @@ func TestRichFencesRenderTitleNumbersAndHighlights(t *testing.T) {
 	html := string(renderDocsMarkdown("```go title=\"main.go\" {2} showLineNumbers\npackage main\n\nfunc main() {}\n```\n", nil))
 	for _, want := range []string{
 		"main.go",
-		"ui-code-block--numbered",
+		"fui-code-block--numbered",
 		`class="fastr-docs-code-hl"`,
 		`<span class="tk-kw">package</span> main`,
 	} {
@@ -175,7 +175,7 @@ func TestFenceInsideALongerFenceIsContentNotAFence(t *testing.T) {
 			t.Fatalf("example lost %q: %s", want, html)
 		}
 	}
-	if blocks := strings.Count(html, "ui-code-block__body"); blocks != 1 {
+	if blocks := strings.Count(html, "fui-code-block__body"); blocks != 1 {
 		t.Fatalf("the inner fence became %d blocks of its own: %s", blocks, html)
 	}
 	// The example's own title must stay text. A filename header here would mean
@@ -202,7 +202,7 @@ func TestLongerFenceKeepsANestedExampleWhole(t *testing.T) {
 	source := "````md\n{{< filetree >}}\n```\nmy-docs/\n```\n{{< /filetree >}}\n````\n"
 	out := string(renderDocsMarkdown(source, nil))
 
-	if blocks := strings.Count(out, "ui-code-block__body"); blocks != 1 {
+	if blocks := strings.Count(out, "fui-code-block__body"); blocks != 1 {
 		t.Fatalf("rendered %d code blocks, want 1: %s", blocks, out)
 	}
 	for _, want := range []string{"{{&lt; filetree &gt;}}", "my-docs/", "{{&lt; /filetree &gt;}}"} {

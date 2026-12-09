@@ -37,7 +37,7 @@ drifted, so the two agents cannot quietly end up reading different rules.
 
 ## Framework UI
 
-- `router.Layout()` uses GoFastr `SiteHeader`, `Sidebar`, `DocLayout`, and `AnchoredRail` primitives.
+- `router.Layout()` builds the docs shell with GoFastr’s `app.NewLayout`, `Sidebar`, and `AnchoredRail`.
 - The generated `main.go` mounts the mobile sidebar drawer and native command palette with `router.MountNavigation(server.Router())` and `router.MountCommandPalette(server.Router())`.
 - The primary header reflects top-level route groups; `Meta/Control + K` opens the native route command palette.
 - Extend these components through GoFastr configuration and CSS variables; do not add a second sidebar, drawer, or scrollspy implementation in page JavaScript.

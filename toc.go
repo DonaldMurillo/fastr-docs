@@ -8,6 +8,7 @@ import (
 	"unicode"
 
 	"github.com/DonaldMurillo/gofastr/core-ui/html"
+	"github.com/DonaldMurillo/gofastr/core-ui/urlsafe"
 	"github.com/DonaldMurillo/gofastr/core/render"
 	"github.com/DonaldMurillo/gofastr/framework/ui"
 )
@@ -37,24 +38,23 @@ func (r *Router) wrapDocPage(route *Route, body render.HTML, headings []Heading)
 			body = render.Join(metadata, body)
 		}
 	}
-	cfg := ui.DocLayoutConfig{
-		Crumbs: r.docCrumbs(route),
-		Class:  "fastr-docs-doc-layout",
-		Pager:  r.docPager(route),
-	}
+	class := "fastr-docs-doc-layout fastr-docs-doc-layout--narrow"
+	article := make([]render.HTML, 0, 3)
 	if route.Metadata.PageTemplate == PageTemplateSplash {
-		// A landing page drops the breadcrumb trail and widens its column. The
-		// table of contents is already suppressed before this is called.
-		cfg.Crumbs = nil
-		cfg.Class += " fastr-docs-splash"
+		class += " fastr-docs-splash"
+	} else if crumbs := r.docCrumbs(route); len(crumbs) > 0 {
+		article = append(article, renderDocCrumbs(crumbs))
 	}
+	article = append(article, body)
+	if pager := r.docPager(route); pager != nil {
+		article = append(article, renderDocPager(*pager))
+	}
+	children := []render.HTML{render.Tag("article", map[string]string{"class": "fastr-docs-doc-layout__content"}, article...)}
 	if len(headings) > 0 {
-		cfg.Toc = render.Join(
-			docsHeadingRail(headings, r.uiForRoute(route).OnThisPage, ".ui-doc-layout__content"),
-			r.docsTocSelect(headings, r.uiForRoute(route).OnThisPage),
-		)
+		label := r.uiForRoute(route).OnThisPage
+		children = append(children, docsHeadingRail(headings, label, ".fastr-docs-doc-layout__content"), r.docsTocSelect(headings, label))
 	}
-	return ui.DocLayout(cfg, body)
+	return html.Div(html.DivConfig{Class: class}, children...)
 }
 
 func (r *Router) docsTocSelect(headings []Heading, label string) render.HTML {
@@ -157,14 +157,14 @@ func headingRailItems(headings []Heading) []ui.RailItem {
 	return items
 }
 
-func (r *Router) docCrumbs(route *Route) []ui.DocCrumb {
+func (r *Router) docCrumbs(route *Route) []docCrumb {
 	if route == nil {
 		return nil
 	}
 	if route.Path == "/" {
 		return nil
 	}
-	crumbs := []ui.DocCrumb{{Label: r.SiteName(), Href: "/"}}
+	crumbs := []docCrumb{{Label: r.SiteName(), Href: "/"}}
 	var ancestors []*Route
 	for parent := route.Parent; parent != nil; parent = parent.Parent {
 		if parent.Kind != KindGroup && parent.Path != "/" && r.routePublished(parent) {
@@ -172,9 +172,9 @@ func (r *Router) docCrumbs(route *Route) []ui.DocCrumb {
 		}
 	}
 	for i := len(ancestors) - 1; i >= 0; i-- {
-		crumbs = append(crumbs, ui.DocCrumb{Label: ancestors[i].Title, Href: ancestors[i].Path})
+		crumbs = append(crumbs, docCrumb{Label: ancestors[i].Title, Href: ancestors[i].Path})
 	}
-	crumbs = append(crumbs, ui.DocCrumb{Label: route.Title})
+	crumbs = append(crumbs, docCrumb{Label: route.Title})
 	return crumbs
 }
 
@@ -184,7 +184,7 @@ func (r *Router) docCrumbs(route *Route) []ui.DocCrumb {
 // route sent a reader at the end of the Spanish tree into the English one, and
 // the card showed an English title with no hint that the language had changed.
 // The direction lines come from that language's strings.
-func (r *Router) docPager(route *Route) *ui.DocPager {
+func (r *Router) docPager(route *Route) *docPager {
 	if route == nil || route.Path == "/" {
 		return nil
 	}
@@ -206,7 +206,7 @@ func (r *Router) docPager(route *Route) *ui.DocPager {
 		return nil
 	}
 	labels := r.uiForRoute(route)
-	pager := &ui.DocPager{
+	pager := &docPager{
 		PrevHref: siblings[index-1].Path, PrevLabel: siblings[index-1].Title,
 		PrevDirLabel: labels.Previous, NextDirLabel: labels.Next,
 	}
@@ -474,4 +474,57 @@ func decodeTextEntities(fragment string) string {
 		}
 		return entity
 	})
+}
+
+type docCrumb struct {
+	Label string
+	Href  string
+}
+
+type docPager struct {
+	PrevHref, PrevLabel        string
+	NextHref, NextLabel        string
+	PrevDirLabel, NextDirLabel string
+}
+
+func renderDocCrumbs(crumbs []docCrumb) render.HTML {
+	children := make([]render.HTML, 0, len(crumbs)*2)
+	for i, c := range crumbs {
+		if i > 0 {
+			children = append(children,
+				html.Span(html.TextConfig{Class: "fastr-docs-doc-layout__crumb-sep"}, render.Text("/")))
+		}
+		if c.Href == "" {
+			children = append(children,
+				html.Span(html.TextConfig{Class: "fastr-docs-doc-layout__crumb-current"}, render.Text(c.Label)))
+		} else {
+			// Crumbs can be data-driven (doc titles/paths from content
+			// files). Drop unsafe href schemes; degrade to "#".
+			href := urlsafe.CleanAnchor(c.Href)
+			if href == "" {
+				href = "#"
+			}
+			children = append(children, html.Link(html.LinkConfig{Href: href, Text: c.Label}))
+		}
+	}
+	return render.Tag("nav",
+		map[string]string{"class": "fastr-docs-doc-layout__crumbs", "aria-label": "Breadcrumb"}, children...)
+}
+
+func renderDocPager(p docPager) render.HTML {
+	card := func(href, label, direction, class string) render.HTML {
+		return html.LinkHTML(html.LinkHTMLConfig{
+			Href: href, Class: class,
+			Content: render.Join(
+				html.Span(html.TextConfig{Class: "fastr-docs-doc-layout__pager-dir"}, render.Text(direction)),
+				html.Span(html.TextConfig{Class: "fastr-docs-doc-layout__pager-ttl"}, render.Text(label)),
+			),
+		})
+	}
+	cards := []render.HTML{card(p.PrevHref, p.PrevLabel, p.PrevDirLabel, "fastr-docs-doc-layout__prev")}
+	if p.NextHref != "" {
+		cards = append(cards, card(p.NextHref, p.NextLabel, p.NextDirLabel, "fastr-docs-doc-layout__next"))
+	}
+	return html.Div(html.DivConfig{Class: "fastr-docs-doc-layout__foot"},
+		html.Div(html.DivConfig{Class: "fastr-docs-doc-layout__foot-nav"}, cards...))
 }

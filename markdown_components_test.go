@@ -57,7 +57,7 @@ func TestDefaultTabsAndGridUseTheirChildren(t *testing.T) {
 	}
 
 	grid := renderDefaults(t, "{{< cards >}}\n{{< card title=\"One\" >}}a{{< /card >}}\n{{< card title=\"Two\" >}}b{{< /card >}}\n{{< /cards >}}")
-	for _, want := range []string{"One", "Two", "ui-grid"} {
+	for _, want := range []string{"One", "Two", "fui-grid"} {
 		if !strings.Contains(grid, want) {
 			t.Fatalf("cards output missing %q: %s", want, grid)
 		}
@@ -168,7 +168,7 @@ func TestProjectComponentsOverrideTheDefaults(t *testing.T) {
 // ("N lines", the copy glyphs) into the text.
 func TestRawShortcodesKeepTheirLineStructure(t *testing.T) {
 	tree := renderDefaults(t, "{{< filetree >}}\n```\nmy-docs/\n  content/\n    index.md\n  main.go\n```\n{{< /filetree >}}")
-	if strings.Contains(tree, "lines") || strings.Contains(tree, "ui-code-block") {
+	if strings.Contains(tree, "lines") || strings.Contains(tree, "fui-code-block") {
 		t.Fatalf("file tree captured the code block chrome: %s", tree)
 	}
 	if strings.Count(tree, "<ul>") < 2 {
@@ -189,7 +189,7 @@ func TestRawShortcodesKeepTheirLineStructure(t *testing.T) {
 	if strings.Contains(diff, "lines") {
 		t.Fatalf("diff captured the code block chrome: %s", diff)
 	}
-	for _, want := range []string{"ui-diff-viewer__line--remove", "ui-diff-viewer__line--add", "removed", "added"} {
+	for _, want := range []string{"fui-diff-viewer__line--remove", "fui-diff-viewer__line--add", "removed", "added"} {
 		if !strings.Contains(diff, want) {
 			t.Fatalf("diff missing %q: %s", want, diff)
 		}

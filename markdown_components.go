@@ -5,7 +5,6 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/DonaldMurillo/gofastr/core-ui/patterns/tabs"
 	"github.com/DonaldMurillo/gofastr/core/render"
 	"github.com/DonaldMurillo/gofastr/framework/ui"
 )
@@ -301,24 +300,31 @@ func actionComponent(props map[string]string, _ render.HTML) render.HTML {
 }
 
 func tabsContainer(props map[string]string, children []MarkdownChild, body render.HTML) render.HTML {
-	items := make([]tabs.Tab, 0, len(children))
-	for _, child := range children {
-		label := firstProp(child.Props, "label", "title")
-		if label == "" {
-			label = "Tab " + strconv.Itoa(len(items)+1)
-		}
-		items = append(items, tabs.Tab{Label: label, Content: child.Body, Open: len(items) == 0})
-	}
-	if len(items) == 0 {
-		// tabs.New panics without at least one tab, so a tab set that was
-		// written empty falls back to whatever prose it contained.
+	if len(children) == 0 {
 		return body
 	}
-	return tabs.New(tabs.Config{
-		Name:  "fastr-docs-tabs-" + strconv.FormatUint(tabGroupSeq.Add(1), 10),
-		Label: prop(props, "label"),
-		Class: prop(props, "class"),
-	}, items...)
+	name := "fastr-docs-tabs-" + strconv.FormatUint(tabGroupSeq.Add(1), 10)
+	attrs := map[string]string{"class": strings.TrimSpace("tabs " + prop(props, "class")), "role": "group"}
+	if label := prop(props, "label"); label != "" {
+		attrs["aria-label"] = label
+	}
+	heads := make([]render.HTML, 0, len(children)+1)
+	panels := make([]render.HTML, 0, len(children))
+	for i, child := range children {
+		label := firstProp(child.Props, "label", "title")
+		if label == "" {
+			label = "Tab " + strconv.Itoa(i+1)
+		}
+		attrs := map[string]string{"class": "tabs-tab", "name": name}
+		if i == 0 {
+			attrs["open"] = ""
+		}
+		heads = append(heads, render.Tag("details", attrs,
+			render.Tag("summary", map[string]string{"class": "tabs-summary"}, render.Text(label))))
+		panels = append(panels, render.Tag("div", map[string]string{"class": "tabs-panel"}, child.Body))
+	}
+	heads = append(heads, render.Tag("div", map[string]string{"class": "tabs-panels"}, panels...))
+	return render.Tag("div", attrs, heads...)
 }
 
 func gridContainer(props map[string]string, children []MarkdownChild, body render.HTML) render.HTML {

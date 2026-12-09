@@ -84,9 +84,9 @@ on an `IntersectionObserver`; `loading="lazy"` alone does not defer, because the
 browser's threshold is generous enough to load every diagram on a normal page
 immediately.
 
-The frame bundle is split by diagram type, so a flowchart fetches the flowchart
-code rather than all of Mermaid. This page transfers about 1.7 MB across its two
-diagrams, down from 6.9 MB before the split.
+The frame bundle is split by diagram type. A flowchart fetches the flowchart
+chunk and shared Mermaid code. With Mermaid 12.4.1, this page loads about
+3.6 MB of uncompressed assets across its two diagrams.
 
 Two diagrams cost roughly twice one, and that is not a bug we can fix. Each frame
 is a separate opaque origin, which is what keeps it isolated, and that also gives

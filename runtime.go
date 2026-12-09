@@ -139,7 +139,7 @@ const docsRuntimeJS = `(function(){
           if (prefix === matchingPrefix) drawer = mapping.slice(separator + 1);
         });
       }
-      if (drawer) trigger.setAttribute('data-fui-open', drawer);
+      if (drawer) trigger.setAttribute('data-cui-open', drawer);
     });
   }
   // The section select at the top of a drawer jumps between top-level
@@ -220,7 +220,7 @@ const docsRuntimeJS = `(function(){
     if (!sidebar) return;
     var currentPath = normalizeDocsPath(location.pathname);
     var activeLink = null;
-    sidebar.querySelectorAll('a.ui-sidebar__link').forEach(function(link){
+    sidebar.querySelectorAll('a.fui-sidebar__link').forEach(function(link){
       var href = link.getAttribute('href');
       var linkPath = '';
       try { linkPath = normalizeDocsPath(new URL(href || '', document.baseURI).pathname); } catch (_) {}
@@ -230,7 +230,7 @@ const docsRuntimeJS = `(function(){
       // active-link module compares raw hrefs, so on a static host, where
       // the URL ends in a slash and the link does not, it would clear what
       // was just set; the skip attribute is its hands-off marker.
-      link.setAttribute('data-fui-activelink-skip', '');
+      link.setAttribute('data-cui-activelink-skip', '');
       if (active) activeLink = link;
       if (active) {
         link.setAttribute('aria-current', 'page');
@@ -240,8 +240,8 @@ const docsRuntimeJS = `(function(){
         link.classList.remove('active');
       }
     });
-    sidebar.querySelectorAll('details.ui-sidebar__group').forEach(function(group){
-      var summary = group.querySelector('summary.ui-sidebar__link');
+    sidebar.querySelectorAll('details.fui-sidebar__group').forEach(function(group){
+      var summary = group.querySelector('summary.fui-sidebar__link');
       var routeIcon = summary && summary.querySelector('svg[data-fastr-docs-nav-path]');
       var groupPath = '';
       try { groupPath = normalizeDocsPath(new URL(routeIcon && routeIcon.getAttribute('data-fastr-docs-nav-path') || '', document.baseURI).pathname); } catch (_) {}
@@ -253,14 +253,14 @@ const docsRuntimeJS = `(function(){
       group.open = true;
       if (summary) summary.setAttribute('aria-expanded', 'true');
     });
-    sidebar.querySelectorAll('[data-fui-sidebar-group-toggle]').forEach(function(toggle){
+    sidebar.querySelectorAll('[data-hui-sidebar-group-toggle]').forEach(function(toggle){
       var targetID = toggle.getAttribute('aria-controls');
       var target = targetID && document.getElementById(targetID);
       var routeIcon = toggle.querySelector('svg[data-fastr-docs-nav-path]');
       var groupPath = '';
       try { groupPath = normalizeDocsPath(new URL(routeIcon && routeIcon.getAttribute('data-fastr-docs-nav-path') || '', document.baseURI).pathname); } catch (_) {}
       var activeParent = !!groupPath && groupPath === currentPath;
-      var active = activeParent || (!!target && !!target.querySelector('a.ui-sidebar__link[aria-current="page"], a.ui-sidebar__link.active'));
+      var active = activeParent || (!!target && !!target.querySelector('a.fui-sidebar__link[aria-current="page"], a.fui-sidebar__link.active'));
       if (!active) return;
       if (routeIcon) routeIcon.toggleAttribute('data-fastr-docs-active', activeParent);
       toggle.setAttribute('aria-expanded', 'true');
@@ -272,13 +272,13 @@ const docsRuntimeJS = `(function(){
   // aria-expanded state screen readers expect, and returns focus to the
   // trigger when its drawer closes.
   function syncDrawerTriggers(){
-    document.querySelectorAll('[data-fui-widget]').forEach(function(widget){
-      var name = widget.getAttribute('data-fui-widget') || '';
+    document.querySelectorAll('[data-cui-widget]').forEach(function(widget){
+      var name = widget.getAttribute('data-cui-widget') || '';
       if (name.indexOf('fastr-docs-sections') !== 0 && name.indexOf('fastr-docs-blog') !== 0) return;
       var open = !(widget.hasAttribute('hidden') || widget.getAttribute('aria-hidden') === 'true');
       var triggers = document.querySelectorAll('.fastr-docs-mobile-nav-trigger');
       Array.prototype.forEach.call(triggers, function(trigger){
-        if (trigger.getAttribute('data-fui-open') === name) {
+        if (trigger.getAttribute('data-cui-open') === name) {
           trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
           if (!open && widget.dataset.docsFocusReturned !== 'true' && document.activeElement && widget.contains(document.activeElement)) {
             trigger.focus();
@@ -292,7 +292,7 @@ const docsRuntimeJS = `(function(){
     // The attribute prefix matches every locale's drawer: the suffixed
     // fastr-docs-sections-es owns the same active-link state as the
     // default one, or a translated drawer keeps whatever the server baked.
-    document.querySelectorAll('.ui-sidebar--persistent, [data-fui-widget^="fastr-docs-sections"], [data-fui-widget^="fastr-docs-blog"]').forEach(syncDocsSidebar);
+    document.querySelectorAll('.fui-sidebar--persistent, [data-cui-widget^="fastr-docs-sections"], [data-cui-widget^="fastr-docs-blog"]').forEach(syncDocsSidebar);
   }
   function initSidebarState(){
     syncDocsSidebars();
@@ -310,11 +310,6 @@ const docsRuntimeJS = `(function(){
     observer.observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['hidden']});
     window.addEventListener('gofastr:navigate', function(){ setTimeout(syncDocsSidebars, 0); });
     window.addEventListener('fastr:navigate', function(){ setTimeout(syncDocsSidebars, 0); });
-  }
-  function escapeHTML(value){
-    return String(value == null ? '' : value).replace(/[&<>'"]/g, function(char){
-      return {'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[char];
-    });
   }
   function pagefindTrigger(){
     return document.querySelector('[data-fastr-docs-backend="pagefind"]');
@@ -350,7 +345,7 @@ const docsRuntimeJS = `(function(){
         node.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
     };
-    var palette = document.querySelector('[data-fui-widget="fastr-docs-command-palette"]');
+    var palette = document.querySelector('[data-cui-widget="fastr-docs-command-palette"]');
     if (palette && window.MutationObserver) {
       var returnFocus = function(){
         if (palette.hasAttribute('hidden')) {
@@ -371,9 +366,9 @@ const docsRuntimeJS = `(function(){
     var close = trigger.getAttribute('data-fastr-docs-search-close');
     var input = document.getElementById('fastr-docs-command-palette-input');
     if (input && placeholder) input.setAttribute('placeholder', placeholder);
-    var modal = input ? input.closest('[role="dialog"], [data-fui-widget]') : null;
+    var modal = input ? input.closest('[role="dialog"], [data-cui-widget]') : null;
     if (modal && placeholder) modal.setAttribute('aria-label', placeholder);
-    var button = document.querySelector('.fastr-docs-command-palette__close');
+    var button = document.querySelector('.fui-cmd-palette__close');
     if (button && close) button.setAttribute('aria-label', close);
   }
   function pagefindList(input){
@@ -392,17 +387,26 @@ const docsRuntimeJS = `(function(){
       // Pagefind's result URLs are relative to the folder it indexed, which
       // is the site root, so an export served below a prefix tells it.
       var base = docsBase();
-      if (base && typeof pagefind.options === 'function') {
-        return Promise.resolve(pagefind.options({ baseUrl: base + '/' })).then(function(){ return pagefind; });
+      if (typeof pagefind.options === 'function') {
+        // Pagefind's worker constructor takes a string URL. Use its main-thread
+        // mode in browsers that enforce the GoFastr Trusted Types policy.
+        var options = { noWorker: Boolean(window.trustedTypes) };
+        if (base) options.baseUrl = base + '/';
+        return Promise.resolve(pagefind.options(options)).then(function(){ return pagefind; });
       }
       return pagefind;
     });
     return window.fastrDocsPagefind;
   }
+  var initialPaletteOptions = new WeakMap();
+  function rememberPalette(list){
+    if (!initialPaletteOptions.has(list)) initialPaletteOptions.set(list, list.cloneNode(true));
+  }
   function restorePalette(list, query){
-    if (!list || !list.dataset.fastrDocsInitialOptions) return;
-    list.innerHTML = list.dataset.fastrDocsInitialOptions;
-    list.setAttribute('data-fui-static-options', '');
+    var initial = initialPaletteOptions.get(list);
+    if (!initial) return;
+    list.replaceChildren(...initial.cloneNode(true).childNodes);
+    list.setAttribute('data-hui-combobox-static', '');
     list.removeAttribute('hidden');
     // Restoring replaces the markup the native combobox filter was tracking,
     // so a pending query has to be reapplied here. Without this the palette
@@ -428,8 +432,7 @@ const docsRuntimeJS = `(function(){
       if (hit) matched++;
     }
     if (!terms.length || matched) return;
-    list.innerHTML = '<li role="option" aria-disabled="true" class="fastr-docs-search-empty"><span class="combobox__opt-label">No matching documentation</span></li>';
-    list.removeAttribute('data-fui-static-options');
+    showSearchStatus(list, 'fastr-docs-search-empty', searchEmptyLabel());
   }
   // The empty row reads its label from the trigger so it follows the page
   // language instead of the runtime's English.
@@ -438,28 +441,63 @@ const docsRuntimeJS = `(function(){
     var label = trigger && trigger.getAttribute('data-fastr-docs-search-empty');
     return label || 'No matching documentation';
   }
+  function showSearchStatus(list, className, text){
+    var row = document.createElement('li');
+    row.className = className;
+    row.setAttribute('role', 'option');
+    row.setAttribute('aria-disabled', 'true');
+    row.textContent = text;
+    showSearchRows(list, [row]);
+  }
+  function showSearchRows(list, rows){
+    list.replaceChildren(...rows);
+    list.removeAttribute('data-hui-combobox-static');
+    list.removeAttribute('hidden');
+    var input = document.getElementById('fastr-docs-command-palette-input');
+    if (input) {
+      input.setAttribute('aria-expanded', 'true');
+      input.removeAttribute('aria-activedescendant');
+    }
+  }
+  function searchResult(id, title, excerpt, path, terms){
+    var row = document.createElement('li');
+    row.setAttribute('role', 'none');
+    var link = document.createElement('a');
+    link.id = id;
+    link.className = 'fui-cmd-palette__option';
+    link.setAttribute('role', 'option');
+    link.setAttribute('data-value', title);
+    var url;
+    try { url = new URL(path, location.href); } catch (_) {}
+    if (url && url.origin === location.origin && url.protocol === location.protocol) {
+      link.setAttribute('href', url.pathname + url.search + url.hash);
+      link.setAttribute('data-cui-push-state', url.pathname + url.search + url.hash);
+    }
+    link.tabIndex = -1;
+    var label = document.createElement('span');
+    label.className = 'fui-cmd-palette__option-label';
+    var meta = document.createElement('span');
+    meta.className = 'fui-cmd-palette__option-meta';
+    highlightTerms(label, String(title), terms);
+    highlightTerms(meta, excerpt, terms);
+    link.append(label, meta);
+    row.append(link);
+    return row;
+  }
   function renderPagefindResults(list, results){
     if (!list) return;
     if (!results || !results.length){
-      list.innerHTML = '<li role="option" aria-disabled="true" class="fastr-docs-search-empty"><span class="combobox__opt-label">' + escapeHTML(searchEmptyLabel()) + '</span></li>';
-      list.removeAttribute('data-fui-static-options');
-      list.removeAttribute('hidden');
+      showSearchStatus(list, 'fastr-docs-search-empty', searchEmptyLabel());
       return;
     }
-    list.innerHTML = results.map(function(result, index){
+    showSearchRows(list, results.map(function(result, index){
       var data = result.data || {};
       var meta = data.meta || {};
       var title = meta.title || data.url || 'Documentation';
-		var excerpt = String(data.excerpt || data.url || '').replace(/<[^>]*>/g, '');
-      // Pagefind urls are relative to the page it indexed; the export
-      // serves below a base, so every result navigates through it.
-      var url = withBase(String(data.url || '#'));
-      return '<li role="option" id="fastr-docs-command-palette-list-opt-pagefind-' + index + '" data-value="' + escapeHTML(title) + '" data-fui-push-state="' + escapeHTML(url) + '">' +
-        '<span class="combobox__opt-label">' + escapeHTML(title) + '</span>' +
-        '<span class="combobox__opt-meta">' + escapeHTML(excerpt) + '</span></li>';
-    }).join('');
-    list.removeAttribute('data-fui-static-options');
-    list.removeAttribute('hidden');
+      var excerpt = String(data.excerpt || data.url || '').replace(/<[^>]*>/g, '');
+      return searchResult('fastr-docs-command-palette-list-opt-pagefind-' + index,
+        title, excerpt, withBase(String(data.url || '#')), []);
+    }));
   }
   function jsonSearchModule(controller){
     if (!controller && window.fastrDocsSearchIndex) return window.fastrDocsSearchIndex;
@@ -485,14 +523,21 @@ const docsRuntimeJS = `(function(){
   }
   // The matched term is wrapped in <mark> so the reader sees why the row
   // answered, not only that it did.
-  function highlightTerms(text, terms){
-    var escaped = escapeHTML(text);
-    terms.forEach(function(term){
-      if (!term) return;
-      var pattern = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      escaped = escaped.replace(new RegExp('(' + pattern + ')', 'gi'), '<mark>$1</mark>');
+  function highlightTerms(element, text, terms){
+    if (!terms.length) {
+      element.textContent = text;
+      return;
+    }
+    var pattern = terms.map(function(term){ return term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|');
+    text.split(new RegExp('(' + pattern + ')', 'gi')).forEach(function(part, i){
+      if (i % 2 === 0) {
+        element.append(part);
+      } else {
+        var mark = document.createElement('mark');
+        mark.textContent = part;
+        element.appendChild(mark);
+      }
     });
-    return escaped;
   }
   function renderJSONResults(list, entries, query){
     if (!list) return;
@@ -511,20 +556,15 @@ const docsRuntimeJS = `(function(){
       return {entry: entry, score: score, index: index, title: title};
     }).filter(Boolean).sort(function(left, right){ return right.score - left.score || left.index - right.index; }).slice(0, 8);
     if (!ranked.length){
-      list.innerHTML = '<li role="option" aria-disabled="true" class="fastr-docs-search-empty"><span class="combobox__opt-label">' + escapeHTML(searchEmptyLabel()) + '</span></li>';
-      list.removeAttribute('data-fui-static-options');
-      list.removeAttribute('hidden');
+      showSearchStatus(list, 'fastr-docs-search-empty', searchEmptyLabel());
       return;
     }
-    list.innerHTML = ranked.map(function(result, index){
+    showSearchRows(list, ranked.map(function(result, index){
       var entry = result.entry || {};
       var url = withBase(String(entry.path || '#'));
-      return '<li role="option" id="fastr-docs-command-palette-list-opt-json-' + index + '" data-value="' + escapeHTML(result.title) + '" data-fui-push-state="' + escapeHTML(url) + '">' +
-        '<span class="combobox__opt-label">' + highlightTerms(result.title, terms) + '</span>' +
-        '<span class="combobox__opt-meta">' + highlightTerms(jsonSearchExcerpt(entry) || url, terms) + '</span></li>';
-    }).join('');
-    list.removeAttribute('data-fui-static-options');
-    list.removeAttribute('hidden');
+      return searchResult('fastr-docs-command-palette-list-opt-json-' + index,
+        result.title, jsonSearchExcerpt(entry) || url, url, terms);
+    }));
     announceJSONResultCount(ranked.length, query);
   }
   // Screen readers hear how many results arrived rather than silence
@@ -536,7 +576,7 @@ const docsRuntimeJS = `(function(){
       existing.id = 'fastr-docs-search-count';
       existing.setAttribute('role', 'status');
       existing.setAttribute('aria-live', 'polite');
-      existing.className = 'ui-visually-hidden';
+      existing.className = 'fui-visually-hidden';
       document.body.appendChild(existing);
     }
     existing.textContent = count + (query ? ' / ' + query : '');
@@ -575,15 +615,13 @@ const docsRuntimeJS = `(function(){
       if (!input) return;
       var list = pagefindList(input);
       if (!list) return;
-      if (!list.dataset.fastrDocsInitialOptions) list.dataset.fastrDocsInitialOptions = list.innerHTML;
+      rememberPalette(list);
       var pending = (input.value || '').trim();
       // A query swaps the route list out synchronously: leaving the
       // unfiltered links up while the index loads answers a Spanish
       // question with English pages.
       if (pending) {
-        list.innerHTML = '<li role="option" aria-disabled="true" class="fastr-docs-search-loading"><span class="combobox__opt-label">\u2026</span></li>';
-        list.removeAttribute('data-fui-static-options');
-        list.removeAttribute('hidden');
+        showSearchStatus(list, 'fastr-docs-search-loading', '\u2026');
       } else {
         restorePalette(list);
         return;
@@ -616,7 +654,7 @@ const docsRuntimeJS = `(function(){
       if (!input) return;
       var list = pagefindList(input);
       if (!list) return;
-      if (!list.dataset.fastrDocsInitialOptions) list.dataset.fastrDocsInitialOptions = list.innerHTML;
+      rememberPalette(list);
       var query = (input.value || '').trim();
       if (!query){ restorePalette(list); return; }
       var pagefind = pagefindModule();
@@ -854,7 +892,7 @@ const docsRuntimeJS = `(function(){
       document.querySelectorAll('header nav a').forEach(function(link){
         var linkFamily = config.links[state.normalize(link.getAttribute('href'))];
         if (!linkFamily) return;
-        link.setAttribute('data-fui-activelink-skip', '');
+        link.setAttribute('data-cui-activelink-skip', '');
         if (family && linkFamily === family) {
           link.setAttribute('aria-current', 'page');
           link.classList.add('active');
@@ -911,22 +949,22 @@ const docsRuntimeJS = `(function(){
     var markActive = function(root){
       root.querySelectorAll('a[href]').forEach(function(link){
         var href = normalizeDocsPath(link.getAttribute('href'));
-        var active = href === current || (link.hasAttribute('data-fui-match-prefix') && current.indexOf(href + '/') === 0);
+        var active = href === current || (link.hasAttribute('data-cui-match-prefix') && current.indexOf(href + '/') === 0);
         if (active) { link.setAttribute('aria-current', 'page'); link.classList.add('active'); }
         else { link.removeAttribute('aria-current'); link.classList.remove('active'); }
       });
     };
-    ['.ui-site-header__links', '.ui-site-header__mobile-links'].forEach(function(selector){
+    ['.fastr-docs-site-header__links', '.fastr-docs-site-header__mobile-links'].forEach(function(selector){
       var target = live.querySelector(selector);
       var source = fresh.querySelector(selector);
       if (target && source && linksOf(target) !== linksOf(source)) {
-        target.innerHTML = source.innerHTML;
+        target.replaceChildren(...source.cloneNode(true).childNodes);
         markActive(target);
       }
     });
     var selectors = live.querySelector('.fastr-docs-variant-selectors');
     var freshSelectors = fresh.querySelector('.fastr-docs-variant-selectors');
-    if (selectors && freshSelectors && selectors.innerHTML !== freshSelectors.innerHTML) selectors.innerHTML = freshSelectors.innerHTML;
+    if (selectors && freshSelectors && selectors.innerHTML !== freshSelectors.innerHTML) selectors.replaceChildren(...freshSelectors.cloneNode(true).childNodes);
     var trigger = live.querySelector('.fastr-docs-command-trigger');
     var freshTrigger = fresh.querySelector('.fastr-docs-command-trigger');
     if (trigger && freshTrigger) {
@@ -1023,7 +1061,7 @@ const docsRuntimeJS = `(function(){
   // Printing captures whatever is open; drawers and the palette are
   // chrome, so they close before the print dialog renders the page.
   function closeOverlaysForPrint(){
-    document.querySelectorAll('[data-fui-widget]').forEach(function(widget){
+    document.querySelectorAll('[data-cui-widget]').forEach(function(widget){
       if (!widget.hasAttribute('hidden')) widget.setAttribute('hidden', '');
     });
   }

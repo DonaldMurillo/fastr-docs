@@ -75,7 +75,7 @@ func TestSplashPageRendersTheHeroAndDropsTheTOC(t *testing.T) {
 	if strings.Contains(html, "fastr-docs-toc") {
 		t.Fatalf("splash page rendered a table of contents: %s", html)
 	}
-	if strings.Contains(html, "ui-doc-layout__crumbs") {
+	if strings.Contains(html, "fastr-docs-doc-layout__crumbs") {
 		t.Fatalf("splash page rendered breadcrumbs: %s", html)
 	}
 }

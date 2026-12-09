@@ -18,23 +18,23 @@ test('the default shortcode vocabulary needs no registration', async ({ page }) 
   // An unrendered shortcode means the name was never registered.
   await expect(page.locator('body')).not.toContainText('{{< note');
 
-  await expect(page.locator('.ui-callout')).toHaveCount(4);
-  await expect(page.locator('.ui-card')).toHaveCount(3);
-  await expect(page.locator('.ui-grid')).toHaveCount(1);
-  await expect(page.locator('.ui-badge')).toHaveCount(2);
-  await expect(page.locator('.ui-tag')).toHaveCount(1);
+  await expect(page.locator('.fui-callout')).toHaveCount(4);
+  await expect(page.locator('.fui-card')).toHaveCount(3);
+  await expect(page.locator('.fui-grid')).toHaveCount(1);
+  await expect(page.locator('.fui-badge')).toHaveCount(2);
+  await expect(page.locator('.fui-tag')).toHaveCount(1);
 });
 
 test('tabs switch without JavaScript and keep independent groups', async ({ page }) => {
-  const tabSet = page.locator('.ui-markdown details[name]').first();
+  const tabSet = page.locator('.fui-markdown details[name]').first();
   await expect(tabSet).toBeVisible();
 
-  const groups = await page.locator('.ui-markdown details[name]').evaluateAll((nodes) =>
+  const groups = await page.locator('.fui-markdown details[name]').evaluateAll((nodes) =>
     [...new Set(nodes.map((n) => n.getAttribute('name')))],
   );
   expect(groups.length).toBeGreaterThan(0);
 
-  const shell = page.locator('.ui-markdown details[name] summary', { hasText: 'Shell' }).first();
+  const shell = page.locator('.fui-markdown details[name] summary', { hasText: 'Shell' }).first();
   await shell.click();
   await expect(page.locator('body')).toContainText('Each set gets its own group name');
 });
@@ -56,15 +56,15 @@ test('steps are numbered and the file tree nests', async ({ page }) => {
 });
 
 test('the diff renders real added and removed lines', async ({ page }) => {
-  await expect(page.locator('.ui-diff-viewer__line--add')).not.toHaveCount(0);
-  await expect(page.locator('.ui-diff-viewer__line--remove')).not.toHaveCount(0);
-  await expect(page.locator('.ui-diff-viewer')).not.toContainText('lines');
+  await expect(page.locator('.fui-diff-viewer__line--add')).not.toHaveCount(0);
+  await expect(page.locator('.fui-diff-viewer__line--remove')).not.toHaveCount(0);
+  await expect(page.locator('.fui-diff-viewer')).not.toContainText('lines');
 });
 
 test('component bodies do not inherit the page prose layout', async ({ page }) => {
-  // The page-level .ui-markdown carries a max width and 75px of bottom padding.
-  // A callout body is itself a .ui-markdown and must not pick either up.
-  const inner = await page.locator('.ui-callout .ui-markdown').first().evaluate((el) => {
+  // The page-level .fui-markdown carries a max width and 75px of bottom padding.
+  // A callout body is itself a .fui-markdown and must not pick either up.
+  const inner = await page.locator('.fui-callout .fui-markdown').first().evaluate((el) => {
     const style = getComputedStyle(el);
     return { paddingBottom: style.paddingBottom, marginLeft: style.marginLeft };
   });
@@ -72,17 +72,17 @@ test('component bodies do not inherit the page prose layout', async ({ page }) =
   expect(inner.marginLeft).toBe('0px');
 
   // A card with an href is the anchor, so prose underlines would run through it.
-  const card = page.locator('a.ui-card').first();
+  const card = page.locator('a.fui-card').first();
   if (await card.count()) {
     await expect(card).toHaveCSS('text-decoration-line', 'none');
   }
 });
 
 test('fenced code blocks take titles, line numbers and highlights', async ({ page }) => {
-  const titled = page.locator('.ui-code-block__file', { hasText: 'docs/router.go' });
+  const titled = page.locator('.fui-code-block__file', { hasText: 'docs/router.go' });
   await expect(titled).toHaveCount(1);
 
-  await expect(page.locator('.ui-code-block--numbered')).toHaveCount(1);
+  await expect(page.locator('.fui-code-block--numbered')).toHaveCount(1);
   await expect(page.locator('.fastr-docs-code-hl')).toHaveCount(2);
 
   // The highlight has to be visible, not just present in the markup.
@@ -95,11 +95,11 @@ test('fenced code blocks take titles, line numbers and highlights', async ({ pag
 
   // The whole point of M2: options must not cost syntax highlighting, and must
   // never survive into the language class.
-  const block = page.locator('.ui-code-block--numbered').first();
+  const block = page.locator('.fui-code-block--numbered').first();
   await expect(block.locator('[class^="tk-"]').first()).toBeVisible();
   await expect(page.locator('body')).not.toContainText('language-go title');
   await expect(page.locator('body')).not.toContainText('FASTRDOCSFENCESLOT');
 
   // A fence can carry a title with no language at all.
-  await expect(page.locator('.ui-code-block__file', { hasText: 'notes.txt' })).toHaveCount(1);
+  await expect(page.locator('.fui-code-block__file', { hasText: 'notes.txt' })).toHaveCount(1);
 });

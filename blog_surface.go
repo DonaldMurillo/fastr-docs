@@ -335,7 +335,7 @@ func (r *Router) blogArchiveShell(prefix, title, description, intro string, post
 		),
 	}
 	if intro != "" {
-		children = append(children, render.Tag("div", map[string]string{"class": "fastr-docs-blog__intro ui-markdown"}, renderDocsMarkdown(intro, nil)))
+		children = append(children, render.Tag("div", map[string]string{"class": "fastr-docs-blog__intro fui-markdown"}, renderDocsMarkdown(intro, nil)))
 	}
 	if showFeatured && len(posts) > 0 {
 		children = append(children,
@@ -423,7 +423,7 @@ func (r *Router) blogPostCard(post *Route, featured bool) render.HTML {
 	// of inside its anchor so the generated HTML remains valid and both the
 	// post link and each topic filter stay independently keyboard accessible.
 	tagRow := render.Tag("div", map[string]string{"class": "fastr-docs-blog-card__tags", "aria-label": "Topics"},
-		render.Tag("span", map[string]string{"class": "ui-visually-hidden"}, render.Text(r.blogLabels(r.blogPrefixForPost(post)).TopicsPrefix)),
+		render.Tag("span", map[string]string{"class": "fui-visually-hidden"}, render.Text(r.blogLabels(r.blogPrefixForPost(post)).TopicsPrefix)),
 		render.Join(tags...))
 	return render.Tag("div", map[string]string{"class": "fastr-docs-blog-card-wrap"}, card, tagRow)
 }
@@ -503,7 +503,7 @@ func (r *Router) blogPostActions(route *Route) render.HTML {
 		}),
 		render.Tag("a", map[string]string{
 			"id":    targetID,
-			"class": "ui-visually-hidden",
+			"class": "fui-visually-hidden",
 			"href":  route.Path,
 			// Defense in depth: this hidden self link is the copy source,
 			// and anything that retargets it must not gain a window handle.
@@ -512,7 +512,7 @@ func (r *Router) blogPostActions(route *Route) render.HTML {
 			"data-fastr-docs-share-path":   route.Path,
 		}, render.Text(route.Path)),
 		render.Tag("span", map[string]string{
-			"class":                        "ui-visually-hidden",
+			"class":                        "fui-visually-hidden",
 			"role":                         "status",
 			"aria-live":                    "polite",
 			"data-fastr-docs-share-status": "",
@@ -750,7 +750,7 @@ func (r *Router) wrapBlogPost(route *Route, body render.HTML, source string) ren
 		render.Tag("div", map[string]string{"class": "fastr-docs-blog-post__tags"}, r.blogTagLinks(route)...),
 		r.blogPostActions(route),
 	)
-	content := render.Tag("div", map[string]string{"class": "fastr-docs-blog-post__content ui-markdown", "data-blog-content": route.Path}, header, body)
+	content := render.Tag("div", map[string]string{"class": "fastr-docs-blog-post__content fui-markdown", "data-blog-content": route.Path}, header, body)
 	article := corehtml.Article(corehtml.ArticleConfig{
 		Class: "fastr-docs-blog-post__article",
 		ID:    blogShareTargetID(route) + "-article",
@@ -770,7 +770,7 @@ func (r *Router) wrapBlogPost(route *Route, body render.HTML, source string) ren
 		children = append(children, render.Tag("p", map[string]string{"class": "fastr-docs-blog-post__edit"}, render.Tag("a", map[string]string{"href": editURL, "rel": "nofollow noopener", "target": "_blank"}, render.Text(r.uiAt(r.blogPrefixForPost(route)).EditPage))))
 	}
 	if pager := r.blogPager(route); pager != nil {
-		children = append(children, ui.DocPrevNext(*pager))
+		children = append(children, renderDocPager(*pager))
 	}
 	if related := r.blogRelated(route); len(related) > 0 {
 		children = append(children, corehtml.Section(corehtml.SectionConfig{Class: "fastr-docs-blog-post__related", LabelledBy: "fastr-docs-blog-related"},
@@ -790,7 +790,7 @@ func (r *Router) blogCrumbs(route *Route) []render.HTML {
 	return []render.HTML{corehtml.Nav(corehtml.NavConfig{Label: r.blogLabels(r.blogPrefixForPost(route)).Breadcrumb}, crumbs...)}
 }
 
-func (r *Router) blogPager(route *Route) *ui.DocPager {
+func (r *Router) blogPager(route *Route) *docPager {
 	prefix := r.blogPrefixForPost(route)
 	posts := r.blogPublicPosts(prefix)
 	index := -1
@@ -806,7 +806,7 @@ func (r *Router) blogPager(route *Route) *ui.DocPager {
 	// The direction lines come from the collection's language, like every
 	// other label on the post; the arrow travels with the translation.
 	labels := r.uiAt(prefix)
-	pager := &ui.DocPager{PrevHref: prefix, PrevLabel: labels.Blog.AllPosts, PrevDirLabel: labels.Previous, NextDirLabel: labels.Next}
+	pager := &docPager{PrevHref: prefix, PrevLabel: labels.Blog.AllPosts, PrevDirLabel: labels.Previous, NextDirLabel: labels.Next}
 	if index+1 < len(posts) {
 		pager.PrevHref = posts[index+1].Path
 		pager.PrevLabel = posts[index+1].Title

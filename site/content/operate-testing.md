@@ -18,9 +18,11 @@ Strict validation catches missing titles, unusable content, unsafe or ambiguous 
 
 ## Browser checks
 
+Use Node.js 24 for the browser checks.
+
 ```sh
 cd e2e
-npm install
+npm ci
 npx playwright install chromium
 npm test
 ```

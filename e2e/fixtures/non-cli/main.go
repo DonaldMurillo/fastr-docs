@@ -300,8 +300,8 @@ func savePreferences(w http.ResponseWriter, r *http.Request) {
 
 type frameworkLabScreen struct{}
 
-func (*frameworkLabScreen) ScreenTitle() string { return "Framework lab" }
-func (*frameworkLabScreen) ScreenDescription() string {
+func (*frameworkLabScreen) ScreenTitle(context.Context) string { return "Framework lab" }
+func (*frameworkLabScreen) ScreenDescription(context.Context) string {
 	return "Interactive GoFastr component surfaces."
 }
 
@@ -357,7 +357,7 @@ func (*frameworkLabScreen) render(ctx context.Context, saved bool) render.HTML {
 			),
 			func() render.HTML {
 				if saved {
-					return ui.Callout(ui.CalloutConfig{Title: "Preferences saved", Variant: ui.StatusSuccess, ID: "manual-saved", Landmark: boolPtr(false)}, render.Text("The native POST completed and redirected back to this screen."))
+					return ui.Callout(ui.CalloutConfig{Title: "Preferences saved", Variant: ui.StatusSuccess, ID: "manual-saved"}, render.Text("The native POST completed and redirected back to this screen."))
 				}
 				return render.Text("")
 			}(),
@@ -385,7 +385,7 @@ func (*frameworkLabScreen) render(ctx context.Context, saved bool) render.HTML {
 		render.Tag("section", map[string]string{"class": "manual-lab__section", "data-testid": "data-surface"},
 			render.Tag("h2", nil, render.Text("Tables, filters, and charts")),
 			ui.FilterToolbar(ui.FilterToolbarConfig{Action: "/framework-lab", Search: &ui.FilterSearch{Name: "q", Placeholder: "Search fixture"}, Facets: []ui.Facet{{Name: "status", Label: "Status", Options: []ui.FacetOption{{Label: "Ready", Value: "ready"}, {Label: "Draft", Value: "draft"}}}}, Sort: []ui.SortOption{{Label: "Name", Value: "name"}, {Label: "Recent", Value: "recent"}}, ID: "manual-filters"}),
-			ui.DataTable(ui.DataTableConfig{ID: "manual-table", Caption: "Fixture routes", Columns: []ui.Column{{Key: "route", Header: "Route", Sortable: true}, {Key: "kind", Header: "Kind"}, {Key: "status", Header: "Status"}}, SortHrefPattern: "?sort=%s&dir=%s", Rows: []ui.Row{{ID: "route-home", Cells: map[string]render.HTML{"route": render.Text("/"), "kind": render.Text("Markdown"), "status": ui.StatusBadge(ui.StatusBadgeConfig{Label: "Ready", Variant: ui.StatusSuccess})}}, {ID: "route-lab", Cells: map[string]render.HTML{"route": render.Text("/framework-lab"), "kind": render.Text("Screen"), "status": ui.StatusBadge(ui.StatusBadgeConfig{Label: "Ready", Variant: ui.StatusSuccess})}}}, Responsive: ui.ResponsiveCards}),
+			ui.DataTable(ui.DataTableConfig{ID: "manual-table", Caption: "Fixture routes", Columns: []ui.Column{{Key: "route", Header: "Route", Sortable: true}, {Key: "kind", Header: "Kind"}, {Key: "status", Header: "Status"}}, Rows: []ui.Row{{ID: "route-home", Cells: map[string]render.HTML{"route": render.Text("/"), "kind": render.Text("Markdown"), "status": ui.StatusBadge(ui.StatusBadgeConfig{Label: "Ready", Variant: ui.StatusSuccess})}}, {ID: "route-lab", Cells: map[string]render.HTML{"route": render.Text("/framework-lab"), "kind": render.Text("Screen"), "status": ui.StatusBadge(ui.StatusBadgeConfig{Label: "Ready", Variant: ui.StatusSuccess})}}}, Responsive: ui.ResponsiveCards}),
 			render.Tag("div", map[string]string{"class": "manual-lab__charts"},
 				ui.LineChart(ui.LineChartConfig{ID: "manual-line-chart", Series: []ui.LineSeries{{Name: "Routes", Values: []float64{2, 4, 5, 7}, Area: true}}, Labels: []string{"Q1", "Q2", "Q3", "Q4"}, ShowLegend: true, LabelledBy: "manual-line-title"}),
 				ui.BarChart(ui.BarChartConfig{ID: "manual-bar-chart", Bars: []ui.BarChartBar{{Label: "Docs", Value: 5, Color: "primary"}, {Label: "Screens", Value: 2, Color: "success"}}, ShowAxis: true, ShowLabels: true, LabelledBy: "manual-bar-title"}),
@@ -394,8 +394,6 @@ func (*frameworkLabScreen) render(ctx context.Context, saved bool) render.HTML {
 		),
 	)
 }
-
-func boolPtr(value bool) *bool { return &value }
 
 const frameworkLabCSS = `.manual-lab { max-width: 1120px; margin: 0 auto; padding: 48px clamp(20px, 5vw, 64px) 96px; }
 .manual-lab__hero { max-width: 700px; margin-bottom: 32px; }
@@ -408,7 +406,7 @@ const frameworkLabCSS = `.manual-lab { max-width: 1120px; margin: 0 auto; paddin
 .manual-lab__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .manual-lab__charts { align-items: center; margin-top: 24px; }
 .manual-lab__copy-source { display: inline-block; margin-top: 12px; padding: 6px 8px; border-radius: 5px; background: var(--color-surface-soft); }
-.manual-lab [data-fui-comp="ui-card"] { height: 100%; }
+.manual-lab [data-cui-comp="ui-card"] { height: 100%; }
 .manual-lab form { display: grid; gap: 16px; max-width: 720px; padding: 24px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
 @media (max-width: 860px) { .manual-lab__stats, .manual-lab__grid, .manual-lab__charts { grid-template-columns: 1fr; } }
 `

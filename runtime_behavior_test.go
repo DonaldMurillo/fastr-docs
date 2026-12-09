@@ -116,7 +116,7 @@ func TestRuntimeBehavior(t *testing.T) {
 		}
 	})
 	t.Run("sidebar sync covers blog drawers", func(t *testing.T) {
-		if !strings.Contains(js, `data-fui-widget^="fastr-docs-blog"`) {
+		if !strings.Contains(js, `data-cui-widget^="fastr-docs-blog"`) {
 			t.Fatal("syncDocsSidebars ignores blog drawer bodies")
 		}
 	})

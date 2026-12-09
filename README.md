@@ -111,8 +111,8 @@ router.MountNavigation(server.Router())
 router.MountCommandPalette(server.Router())
 ```
 
-The layout uses GoFastr `SiteHeader`, `Sidebar`, `DocLayout`, `AnchoredRail`,
-`CommandPalette`, and `ShortcutHint` components. The primary header follows
+fastr-docs builds its header and article framing around GoFastr’s `app.NewLayout`,
+`Sidebar`, `AnchoredRail`, and `CommandPalette`. The primary header follows
 top-level route groups, while `Meta/Control + K` opens the native command
 palette for route navigation. Their drawer behavior, active route state, and
 scrollspy should be extended through GoFastr components rather than replaced
@@ -353,6 +353,9 @@ custom asset prefix, such as a reverse-proxy mount:
 router := docs.NewRouter(docs.WithPagefind(), docs.WithPagefindPath("/assets/pagefind/"))
 ```
 
+Pass `router.ContentSecurityPolicy()` to the host and static export so
+Pagefind can compile WebAssembly under GoFastr’s Trusted Types policy.
+
 `WithSearchIndexPath` does the same for the JSON search index. The default,
 `/__fastr-docs/search.json`, matches the prefix the generated starter mounts.
 A host that serves the docs assets somewhere else must set it, or the command
@@ -364,13 +367,15 @@ router := docs.NewRouter(docs.WithSearchIndexPath("/assets/search.json"))
 
 ## End-to-end tests
 
+Use Node.js 24 for the Playwright suite and the Pagefind build.
+
 The Playwright suite generates a fresh starter project for every run and
 covers desktop/mobile navigation, search, theme persistence, sticky TOC,
 OpenAPI server requests, static export, and PWA assets:
 
 ```sh
 cd e2e
-npm install
+npm ci
 npx playwright install chromium
 npm test
 ```

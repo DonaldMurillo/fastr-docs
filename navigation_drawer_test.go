@@ -21,12 +21,12 @@ func TestDrawerCarriesASectionSelect(t *testing.T) {
 	for _, want := range []string{
 		"data-fastr-docs-section-select",
 		// Home first, then every section in the order the header tabs use.
-		`<option value="/">Home</option>`,
+		`value="/">Home</option>`,
 		// A group's option aims at its first visible page, matching the tab.
-		`<option value="/docs/start">Docs</option>`,
-		`<option value="/api-reference">API reference</option>`,
+		`value="/docs/start">Docs</option>`,
+		`value="/api-reference">API reference</option>`,
 		// The nav tree still follows: the select replaces nothing.
-		`ui-sidebar__nav`,
+		`fui-sidebar__nav`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Fatalf("drawer body missing %q: %s", want, body)
@@ -65,15 +65,15 @@ func TestEachLocaleGetsItsOwnDrawer(t *testing.T) {
 	es := string(r.docsDrawerBody(r.routes["/es"], docsDrawerName("es")))
 	for _, want := range []string{
 		"Secciones",
-		`<option value="/es">Inicio</option>`,
-		`<option value="/es/docs/guide">Documentación</option>`,
+		`value="/es">Inicio</option>`,
+		`value="/es/docs/guide">Documentación</option>`,
 		`href="/es/docs/guide"`,
 	} {
 		if !strings.Contains(es, want) {
 			t.Fatalf("Spanish drawer missing %q: %s", want, es)
 		}
 	}
-	if strings.Contains(es, `href="/docs/guide"`) || strings.Contains(es, `<option value="/">`) {
+	if strings.Contains(es, `href="/docs/guide"`) || strings.Contains(es, `value="/">`) {
 		t.Fatalf("Spanish drawer leaks the default locale's routes: %s", es)
 	}
 
@@ -179,10 +179,10 @@ func TestMobileHeadingScrollOffsetClearsTheStickyBars(t *testing.T) {
 	// 62px sticky header + 85.5px sticky select = 147.5px of chrome; 160px
 	// clears them with air. h2 declared 144px at the phone breakpoint, which
 	// parked the top of every h2 under the select.
-	if got := effective(".layout-docs .ui-markdown h2"); got < 160 {
+	if got := effective(".layout-docs .fui-markdown h2"); got < 160 {
 		t.Fatalf("h2 scroll-margin-top = %vpx in the mobile blocks, want at least 160", got)
 	}
-	if got := effective(".layout-docs .ui-markdown h3"); got < 160 {
+	if got := effective(".layout-docs .fui-markdown h3"); got < 160 {
 		t.Fatalf("h3 scroll-margin-top = %vpx in the mobile blocks, want at least 160", got)
 	}
 }

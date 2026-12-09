@@ -23,20 +23,20 @@ test('a splash page drops the table of contents and breadcrumbs', async ({ page 
   await page.goto('/');
   await expect(page.locator('.fastr-docs-splash')).toHaveCount(1);
   await expect(page.locator('.fastr-docs-toc')).toHaveCount(0);
-  await expect(page.locator('.ui-doc-layout__crumbs')).toHaveCount(0);
+  await expect(page.locator('.fastr-docs-doc-layout__crumbs')).toHaveCount(0);
 
   // Reclaiming the reserved table-of-contents column is what makes the landing
   // column wider than a reference page's. Only meaningful on desktop.
   test.skip(testInfo.project.name === 'mobile-chromium', 'single column on mobile');
-  const splashWidth = await page.locator('.ui-markdown').first().evaluate((el) => el.getBoundingClientRect().width);
+  const splashWidth = await page.locator('.fui-markdown').first().evaluate((el) => el.getBoundingClientRect().width);
   await page.goto('/docs/getting-started');
-  const normalWidth = await page.locator('.ui-markdown').first().evaluate((el) => el.getBoundingClientRect().width);
+  const normalWidth = await page.locator('.fui-markdown').first().evaluate((el) => el.getBoundingClientRect().width);
   expect(splashWidth).toBeGreaterThan(normalWidth);
 });
 
 test('the body below the hero is ordinary Markdown with shortcodes', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.ui-card')).toHaveCount(3);
+  await expect(page.locator('.fui-card')).toHaveCount(3);
   await expect(page.locator('.fastr-docs-steps > * > ol > li')).toHaveCount(3);
 });
 

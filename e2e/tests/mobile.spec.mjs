@@ -4,11 +4,11 @@ test.use({ viewport: { width: 390, height: 844 }, isMobile: true });
 
 test('mobile navigation opens the full route drawer and closes after navigation', async ({ page }) => {
   await page.goto('/docs/getting-started');
-  const trigger = page.locator('[data-fui-open="fastr-docs-sections"]:visible').first();
+  const trigger = page.locator('[data-cui-open="fastr-docs-sections"]:visible').first();
   await expect(trigger).toBeVisible();
   await trigger.click();
 
-  const drawer = page.locator('[data-fui-widget="fastr-docs-sections"]');
+  const drawer = page.locator('[data-cui-widget="fastr-docs-sections"]');
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole('link', { name: 'API reference', exact: true })).toBeVisible();
   await drawer.getByRole('link', { name: 'API reference', exact: true }).click();
@@ -19,12 +19,12 @@ test('mobile navigation opens the full route drawer and closes after navigation'
 
 test('mobile route paging opens the active nested section when the drawer opens', async ({ page }) => {
   await page.goto('/docs/getting-started');
-  await page.locator('.ui-doc-layout__next').click();
+  await page.locator('.fastr-docs-doc-layout__next').click();
   await expect(page).toHaveURL(/\/docs\/concepts\/router\/?$/);
 
-  await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
-  const drawer = page.locator('[data-fui-widget="fastr-docs-sections"]');
-  const conceptsSummary = drawer.locator('details.ui-sidebar__group > summary').filter({ hasText: /^Concepts$/ });
+  await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
+  const drawer = page.locator('[data-cui-widget="fastr-docs-sections"]');
+  const conceptsSummary = drawer.locator('details.fui-sidebar__group > summary').filter({ hasText: /^Concepts$/ });
   const conceptsGroup = conceptsSummary.locator('..');
   await expect(conceptsGroup).toHaveAttribute('open', '');
   await expect(conceptsGroup.getByRole('link', { name: 'The router', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -35,8 +35,8 @@ test('mobile route paging opens the active nested section when the drawer opens'
 // between sections, close the drawer, and re-sync to the page it lands on.
 test('the drawer select jumps between sections and follows the page', async ({ page }) => {
   await page.goto('/docs/getting-started');
-  await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
-  const drawer = page.locator('[data-fui-widget="fastr-docs-sections"]');
+  await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
+  const drawer = page.locator('[data-cui-widget="fastr-docs-sections"]');
   const select = drawer.locator('select[data-fastr-docs-section-select]');
   await expect(select).toBeVisible();
   // The current section is selected, not the first option.
@@ -50,7 +50,7 @@ test('the drawer select jumps between sections and follows the page', async ({ p
   await expect(drawer).toBeHidden();
   // A cross-section swap tears the widget down with the layer that owns it,
   // so the synced value is asserted on the reopened drawer.
-  await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
+  await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
   await expect(drawer).toBeVisible();
   await expect(select).toHaveValue('/examples/playground');
 });
@@ -85,7 +85,7 @@ test('mobile command palette exposes a visible close control without overflowing
   await page.goto('/docs/build/plugins');
   await page.locator('.fastr-docs-command-trigger:visible').first().click();
 
-  const palette = page.locator('[data-fui-widget="fastr-docs-command-palette"]:visible');
+  const palette = page.locator('[data-cui-widget="fastr-docs-command-palette"]:visible');
   await expect(palette).toBeVisible();
   const close = palette.getByRole('button', { name: 'Close search', exact: true });
   await expect(close).toBeVisible();
@@ -97,8 +97,8 @@ test('mobile command palette exposes a visible close control without overflowing
 
 test('mobile rebinds the in-page navigation after drawer navigation', async ({ page }) => {
   await page.goto('/docs/operate/offline');
-  await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
-  const drawer = page.locator('[data-fui-widget="fastr-docs-sections"]');
+  await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
+  const drawer = page.locator('[data-cui-widget="fastr-docs-sections"]');
   await expect(drawer).toBeVisible();
   await drawer.getByRole('link', { name: 'Search', exact: true }).click();
   await expect(page).toHaveURL(/\/docs\/operate\/search\/?$/);
@@ -128,10 +128,10 @@ test('mobile generated playground keeps every local control reachable', async ({
 
   const counter = page.getByRole('group', { name: 'Counter' });
   await counter.getByRole('button', { name: 'Increment', exact: true }).click();
-  await expect(counter.getByRole('status')).toHaveText('1');
+  await expect(counter.locator('.fui-counter__value')).toHaveText('1');
   await page.getByText('Enable notifications', { exact: true }).click();
   await expect(page.locator('#playground-notifications')).not.toBeChecked();
-  await page.locator('label[for="playground-density--spacious"]').click();
-  await expect(page.locator('#playground-density--spacious')).toBeChecked();
+  await page.getByText('Spacious', { exact: true }).click();
+  await expect(page.locator('input[name="playground-density"][value="spacious"]')).toBeChecked();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

@@ -16,7 +16,7 @@ El layout por defecto del Router aporta estas piezas nativas:
 
 | Área | Componentes | Para qué |
 | --- | --- | --- |
-| Envoltura del sitio | `SiteHeader`, `SiteFooter`, `DocLayout` | Marca, navegación de sección, marco del artículo |
+| Estructura del sitio | `app.NewLayout`, `Sidebar`, `AnchoredRail` | Diseño compartido, navegación de sección e índice |
 | Navegación | `Sidebar`, `AnchoredRail`, `TableOfContents`, `StepRail` | Árbol de rutas, encabezados internos, secuencias guiadas |
 | Búsqueda | `CommandPalette`, `GlobalSearch`, `SearchInput` | Búsqueda de rutas con `Ctrl+K` o `⌘K` |
 | Utilidades | `ThemeToggle`, `BackToTop`, `SkipLink`, `Tooltip`, `Menu` | Tema, acceso por teclado, controles de página |
@@ -36,9 +36,9 @@ Los nombres son los constructores públicos de GoFastr y no se traducen.
 | `AnchoredRail`, `StepRail`, `TableOfContents` | Navegación fija interna, por pasos y por encabezados |
 | `BackToTop`, `SkipLink` | Páginas largas y navegación por teclado |
 | `CommandPalette`, `GlobalSearch`, `SearchInput`, `ShortcutHint` | Búsqueda, acceso a comandos y pistas de teclado |
-| `DocLayout`, `Sidebar`, `SidebarBody` | Marco de la página y navegación adaptable |
+| `app.NewLayout`, `Sidebar`, `SidebarBody` | Marco de la página y navegación adaptable |
 | `Menu`, `Tooltip` | Menús compactos y ayuda contextual |
-| `SiteHeader`, `SiteFooter`, `ThemeToggle` | Envoltura, identidad y modo claro/oscuro/automático |
+| `ThemeToggle` | Esquemas claro, oscuro y del sistema |
 
 ### Lectura y contenido técnico
 

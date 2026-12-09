@@ -24,11 +24,11 @@ func (*lifecycleScreen) Load(context.Context) error { return nil }
 func (*lifecycleScreen) StaticPaths(context.Context) []map[string]string {
 	return []map[string]string{{"slug": "one"}}
 }
-func (*lifecycleScreen) ComponentID() string          { return "lifecycle-screen" }
-func (*lifecycleScreen) ScreenTitle() string          { return "Lifecycle screen" }
-func (*lifecycleScreen) ScreenDescription() string    { return "Lifecycle screen" }
-func (*lifecycleScreen) ScreenType() uiapp.ScreenType { return uiapp.ScreenPage }
-func (*lifecycleScreen) HeadHTML() string             { return `<meta name="x-screen" content="custom">` }
+func (*lifecycleScreen) ComponentID() string                      { return "lifecycle-screen" }
+func (*lifecycleScreen) ScreenTitle(context.Context) string       { return "Lifecycle screen" }
+func (*lifecycleScreen) ScreenDescription(context.Context) string { return "Lifecycle screen" }
+func (*lifecycleScreen) ScreenType() uiapp.ScreenType             { return uiapp.ScreenPage }
+func (*lifecycleScreen) HeadHTML() string                         { return `<meta name="x-screen" content="custom">` }
 
 func TestRouterBuildsOrderedNestedNavigationAndSearch(t *testing.T) {
 	r := NewRouter(WithSiteName("Acme"))
@@ -181,11 +181,15 @@ func TestRouterExportsLocaleAndVersionInventories(t *testing.T) {
 	}
 }
 
+func primaryOnly(_ context.Context, tree *uiapp.LayoutTree) render.HTML {
+	return tree.Primary()
+}
+
 func TestRouterLayoutFactoriesCustomizeGlobalAndSectionShells(t *testing.T) {
 	r := NewRouter(WithLayouts(LayoutConfig{
-		Global: func(*Router) *uiapp.Layout { return uiapp.NewLayout("custom-global") },
+		Global: func(*Router) *uiapp.Layout { return uiapp.NewLayout("custom-global", uiapp.LayoutSpec{}, primaryOnly) },
 		Section: func(_ *Router, route *Route) *uiapp.Layout {
-			return uiapp.NewLayout("custom-section-" + strings.TrimPrefix(route.Path, "/"))
+			return uiapp.NewLayout("custom-section-"+strings.TrimPrefix(route.Path, "/"), uiapp.LayoutSpec{}, primaryOnly)
 		},
 	}))
 	r.MustPage("/docs", PageConfig{Title: "Docs", Description: "Docs", Source: "# Docs", Order: 1})
@@ -267,7 +271,7 @@ func TestSidebarOpensTheActiveNestedRoute(t *testing.T) {
 	r := nestedDocsPages()
 	req := httptest.NewRequest("GET", "/docs/getting-started", nil)
 	html := (&docsSidebar{router: r}).RenderCtx(uiapp.WithRequest(context.Background(), req))
-	if !strings.Contains(string(html), `<details class="ui-sidebar__group"`) || !strings.Contains(string(html), " open>") {
+	if !strings.Contains(string(html), `<details class="fui-sidebar__group"`) || !strings.Contains(string(html), ` open="">`) {
 		t.Fatalf("active nested route did not open its parent disclosure: %s", html)
 	}
 }
@@ -495,7 +499,7 @@ func TestMountRegistersPagesAndTypedScreensWithGoFastr(t *testing.T) {
 	if err != nil {
 		t.Fatalf("RenderPage() error = %v", err)
 	}
-	for _, marker := range []string{"ui-sidebar", "data-fui-open=\"fastr-docs-sections\"", "fastr-docs-brand", "data-fui-theme-toggle", "fastr-docs-command-trigger", "ui-doc-layout", "ui-anchored-rail", "data-fui-scrollspy", "data-docs-toc-select", "#setup", "Playground"} {
+	for _, marker := range []string{"fui-sidebar", "data-cui-open=\"fastr-docs-sections\"", "fastr-docs-brand", "data-hui-theme-toggle", "fastr-docs-command-trigger", "fastr-docs-doc-layout", "fui-anchored-rail", "data-hui-rail", "data-docs-toc-select", "#setup", "Playground"} {
 		if !strings.Contains(string(html), marker) {
 			t.Fatalf("default docs layout missing %q: %s", marker, html)
 		}
@@ -540,6 +544,9 @@ func TestThemeTemplatesExposeFiveCompleteDistinctPresets(t *testing.T) {
 			t.Fatalf("Router.Template() = %q, want %q", r.Template(), template)
 		}
 		th := r.Theme()
+		if err := th.Validate(); err != nil {
+			t.Errorf("template %q: %v", template, err)
+		}
 		if th.Colors.Background.Value == "" || th.Colors.Primary.Value == "" || th.DarkColors["background"] == "" {
 			t.Fatalf("template %q did not produce a complete adaptive theme", template)
 		}
@@ -631,12 +638,12 @@ func TestContentSecurityPolicyOnlyAllowsDeclaredConnectOrigins(t *testing.T) {
 func TestResponsiveDocsCSSKeepsChromeAndTOCAligned(t *testing.T) {
 	css := NewRouter().CSS()
 	for _, marker := range []string{
-		"ui-site-header__mobile",
+		"fastr-docs-site-header__mobile",
 		"fastr-docs-doc-layout",
-		".layout-docs .ui-sidebar__inline { display: block;",
-		".layout-docs .ui-sidebar__nav { margin-top: 8px; }",
-		"> .scrollspy",
-		"ui-anchored-rail",
+		".layout-docs .fui-sidebar__inline { display: block;",
+		".layout-docs .fui-sidebar__nav { margin-top: 8px; }",
+		"> [data-hui-rail]",
+		"fui-anchored-rail",
 		"position: sticky",
 		"--nav-h",
 		"body { min-width: 0;",
@@ -763,7 +770,7 @@ func TestLayoutUsesNativeCommandPaletteSearch(t *testing.T) {
 	r := NewRouter(WithSiteName("Acme"))
 	r.MustPage("/docs", PageConfig{Title: "Documentation", Description: "Docs", Source: "# Docs", Order: 1})
 	header := string((&docsHeader{router: r}).Render())
-	for _, marker := range []string{"fastr-docs-command-trigger", "data-fui-open=\"fastr-docs-command-palette\"", "data-fui-shortcut-click=\"Meta+K\"", "ui-shortcut-hint"} {
+	for _, marker := range []string{"fastr-docs-command-trigger", "data-cui-open=\"fastr-docs-command-palette\"", "data-hui-shortcut-click=\"Meta+K\"", "fui-shortcut-hint"} {
 		if !strings.Contains(header, marker) {
 			t.Fatalf("native command palette header missing %q: %s", marker, header)
 		}
@@ -839,6 +846,9 @@ func TestCommandPaletteTriggerPublishesConfiguredSearchIndexPath(t *testing.T) {
 func TestContentSecurityPolicyCanHardenMixedContent(t *testing.T) {
 	if !strings.Contains(ContentSecurityPolicy(), "upgrade-insecure-requests") {
 		t.Fatal("no opt-in for mixed-content hardening")
+	}
+	if !strings.Contains(ContentSecurityPolicy(), "require-trusted-types-for 'script'; trusted-types gofastr") {
+		t.Fatal("docs CSP needs the GoFastr Trusted Types directives")
 	}
 }
 

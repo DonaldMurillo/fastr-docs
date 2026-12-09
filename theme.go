@@ -31,7 +31,19 @@ const (
 // ThemeOverrides is the GoFastr semantic token set exposed through the
 // fastr-docs wrapper. It includes light and dark color tokens, font families,
 // and the three shared radii. Empty fields retain the selected template value.
-type ThemeOverrides = uitheme.Overrides
+type ThemeOverrides struct {
+	Background, Surface, SurfaceSoft  string
+	Border, BorderStrong              string
+	Text, TextMuted, TextSubtle       string
+	Primary, PrimaryFg                string
+	Accent                            string
+	Success, Warning, Danger, Info    string
+	CodeSurface, CodeText, CodeBorder string
+	// DarkColors sets dark-palette tokens by CSS name, such as "primary".
+	DarkColors                      map[string]string
+	FontBody, FontHeading, FontMono string
+	RadiusSm, RadiusMd, RadiusLg    int
+}
 
 // ThemeConfig selects a template and optionally overrides its semantic tokens.
 // CustomCSS is appended after the fastr-docs visual layer, so it is suitable
@@ -236,7 +248,32 @@ func DefaultTheme() style.Theme {
 }
 
 func themeForTemplate(template Template, overrides ThemeOverrides) style.Theme {
-	return uitheme.Default(templateOverrides(template), overrides)
+	o := mergeThemeOverrides(templateOverrides(template), overrides)
+	dark := o.DarkColors
+	theme := uitheme.Default(uitheme.Overrides{
+		Background: o.Background, Surface: o.Surface, SurfaceSoft: o.SurfaceSoft,
+		Border: o.Border, BorderStrong: o.BorderStrong,
+		Text: o.Text, TextMuted: o.TextMuted, TextSubtle: o.TextSubtle,
+		Primary: o.Primary, PrimaryFg: o.PrimaryFg, Accent: o.Accent,
+		Success: o.Success, Warning: o.Warning, Danger: o.Danger, Info: o.Info,
+		CodeSurface: o.CodeSurface, CodeText: o.CodeText, CodeBorder: o.CodeBorder,
+		FontBody: o.FontBody, FontHeading: o.FontHeading, FontMono: o.FontMono,
+		RadiusSm: o.RadiusSm, RadiusMd: o.RadiusMd, RadiusLg: o.RadiusLg,
+		Dark: &uitheme.Overrides{
+			Background: dark["background"], Surface: dark["surface"], SurfaceSoft: dark["surface-soft"],
+			Border: dark["border"], BorderStrong: dark["border-strong"],
+			Text: dark["text"], TextMuted: dark["text-muted"], TextSubtle: dark["text-subtle"],
+			Primary: dark["primary"], PrimaryFg: dark["primary-fg"], Accent: dark["accent"],
+			Success: dark["success"], Warning: dark["warning"], Danger: dark["danger"], Info: dark["info"],
+			CodeSurface: dark["code-surface"], CodeText: dark["code-text"], CodeBorder: dark["code-border"],
+		},
+	})
+	for name, value := range dark {
+		if value != "" {
+			theme.DarkColors[name] = value
+		}
+	}
+	return theme
 }
 
 func templateVariables(template Template) map[string]string {
@@ -268,7 +305,7 @@ func editorialThemeOverrides() ThemeOverrides {
 		Text:         "#1c1f1d",
 		TextMuted:    "#7c827a",
 		TextSubtle:   "#a7aca4",
-		Primary:      "#c9501e",
+		Primary:      "#c64d1c",
 		PrimaryFg:    "#fffdfa",
 		Accent:       "#ec7131",
 		Success:      "#6c9873",

@@ -18,7 +18,7 @@ func TestPresentation(t *testing.T) {
 	})
 
 	t.Run("reduced motion stills the blog cards", func(t *testing.T) {
-		start := strings.Index(css, "prefers-reduced-motion")
+		start := strings.LastIndex(css, "prefers-reduced-motion")
 		if start < 0 || !strings.Contains(css[start:start+400], "fastr-docs-blog-card") {
 			t.Fatal("blog card transforms ignore prefers-reduced-motion")
 		}
@@ -43,7 +43,7 @@ func TestPresentation(t *testing.T) {
 	})
 
 	t.Run("toc rail links show a focus ring", func(t *testing.T) {
-		if !strings.Contains(css, ".ui-anchored-rail__list a:focus-visible") {
+		if !strings.Contains(css, ".fui-anchored-rail__list a:focus-visible") {
 			t.Fatal("the on-this-page rail is invisible to keyboard focus")
 		}
 	})
@@ -117,13 +117,13 @@ func TestPresentation(t *testing.T) {
 		if !ok {
 			t.Fatal("no mobile block")
 		}
-		rule, ok := cssRule(block, ".ui-select__input")
+		rule, ok := cssRule(block, "select.fui-select")
 		if !ok || !strings.Contains(rule, "font-size: 16px") {
 			t.Fatal("iOS still zooms the toc select on focus")
 		}
 	})
 	t.Run("drawer select focus ring", func(t *testing.T) {
-		if !strings.Contains(docsCSS, ".fastr-docs-drawer-sections .ui-select__input:focus") {
+		if !strings.Contains(docsCSS, ".fastr-docs-drawer-sections select.fui-select:focus") {
 			t.Fatal("no focus style for the drawer select")
 		}
 	})
@@ -148,7 +148,7 @@ func TestPresentation(t *testing.T) {
 		}
 	})
 	t.Run("drawer body scrolls its own region", func(t *testing.T) {
-		rule, ok := cssRule(docsCSS, ".ui-sidebar--drawer-body {")
+		rule, ok := cssRule(docsCSS, ".fui-sidebar--drawer-body {")
 		if !ok {
 			t.Fatal("no drawer body block")
 		}
@@ -157,7 +157,7 @@ func TestPresentation(t *testing.T) {
 		}
 	})
 	t.Run("toc select input has a focus ring", func(t *testing.T) {
-		if !strings.Contains(docsCSS, "toc-select .ui-select__input:focus") && !strings.Contains(docsCSS, "toc-select .ui-select__input:focus-visible") {
+		if !strings.Contains(docsCSS, "toc-select select.fui-select:focus") && !strings.Contains(docsCSS, "toc-select select.fui-select:focus-visible") {
 			t.Fatal("no focus style on the toc select input")
 		}
 	})
@@ -218,7 +218,7 @@ func TestPresentation(t *testing.T) {
 		}
 	})
 	t.Run("sidebar group disclosures show focus", func(t *testing.T) {
-		if !strings.Contains(css, "summary.ui-sidebar__link:focus-visible") && !strings.Contains(css, "summary:focus-visible") {
+		if !strings.Contains(css, "summary.fui-sidebar__link:focus-visible") && !strings.Contains(css, "summary:focus-visible") {
 			t.Fatal("sidebar group summaries are invisible to keyboard focus")
 		}
 	})

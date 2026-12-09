@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { stopProcess } from './processes.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const e2eRoot = path.resolve(here, '..');
@@ -65,16 +66,8 @@ const start = (command, args, cwd, env = {}, stdio = 'ignore') => spawn(command,
   env: { ...process.env, ...env },
   stdio,
   windowsHide: true,
+  detached: process.platform !== 'win32',
 });
-
-const stop = (child) => {
-  if (!child?.pid) return;
-  if (process.platform === 'win32') {
-    try { execFileSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true }); } catch {}
-    return;
-  }
-  try { process.kill(child.pid, 'SIGTERM'); } catch {}
-};
 
 // The dev loop compiles the generated project before it serves anything, and
 // that project grows as the starter template does. 60s was already marginal.
@@ -209,14 +202,9 @@ export default async function globalSetup() {
       selfPid: selfSite.pid,
     }, null, 2));
   } catch (error) {
-    stop(app);
-    stop(dev);
-    stop(staticSite);
-    stop(api);
-    stop(manual);
-    stop(manualStatic);
-    stop(selfSite);
-    stop(selfPrefixStatic);
+    for (const child of [app, dev, staticSite, api, manual, manualStatic, selfSite, selfPrefixStatic]) {
+      stopProcess(child?.pid);
+    }
     await fs.rm(target, { recursive: true, force: true });
     throw error;
   }

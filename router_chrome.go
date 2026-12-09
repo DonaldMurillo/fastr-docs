@@ -14,6 +14,7 @@ import (
 	"github.com/DonaldMurillo/gofastr/core-ui/html"
 	"github.com/DonaldMurillo/gofastr/core-ui/widget"
 	"github.com/DonaldMurillo/gofastr/core/render"
+	"github.com/DonaldMurillo/gofastr/framework/i18nui"
 	"github.com/DonaldMurillo/gofastr/framework/ui"
 )
 
@@ -63,21 +64,28 @@ func (h *docsHeader) siteHeader(currentPath string) render.HTML {
 		h.router.variantSelectors(currentPath),
 		ui.ThemeToggle(ui.ThemeToggleConfig{Variant: ui.ThemeToggleIcon, Class: "fastr-docs-theme-toggle"}),
 	)
-	header := ui.SiteHeader(ui.SiteHeaderConfig{
-		Brand: brand,
-		MobileBrand: render.Join(
-			h.mobileNavTrigger(labels, drawerName, localeDrawers, true),
-			render.Tag("a", map[string]string{"href": "/", "class": "fastr-docs-brand fastr-docs-brand--mobile", "aria-label": h.router.SiteName() + " home"},
-				h.brandMark(),
-			),
-		),
-		NavItems:     h.router.headerItems(currentPath),
-		Actions:      actions,
-		Class:        "fastr-docs-site-header",
-		Drawer:       ui.SiteHeaderDrawerPopover,
-		NavUnderline: true,
-	})
-	return header
+	mobileBrand := render.Join(
+		h.mobileNavTrigger(labels, drawerName, localeDrawers, true),
+		render.Tag("a", map[string]string{"href": "/", "class": "fastr-docs-brand fastr-docs-brand--mobile", "aria-label": h.router.SiteName() + " home"}, h.brandMark()),
+	)
+	items := h.router.headerItems(currentPath)
+	links := make([]render.HTML, 0, len(items))
+	for _, item := range items {
+		links = append(links, html.Link(html.LinkConfig{Text: item.Label, Href: item.Href, ExtraAttrs: html.Attrs{"data-cui-match-prefix": ""}}))
+	}
+	primary := html.Nav(html.NavConfig{Class: "fastr-docs-site-header__links", Label: i18nui.NavPrimary.Text(context.Background())}, links...)
+	mobileLinks := append(append([]render.HTML(nil), links...), html.Div(html.DivConfig{Class: "fastr-docs-site-header__mobile-actions"}, actions))
+	mobile := render.Tag("details", map[string]string{"class": "fastr-docs-site-header__mobile"},
+		render.Tag("summary", map[string]string{"class": "fastr-docs-site-header__mobile-toggle", "aria-label": labels.OpenNavigation}, render.Text("☰")),
+		html.Nav(html.NavConfig{Class: "fastr-docs-site-header__mobile-links", Label: i18nui.NavMobilePrimary.Text(context.Background())}, mobileLinks...),
+	)
+	return html.Div(html.DivConfig{Class: "fastr-docs-site-header fastr-docs-site-header--nav-underline"},
+		html.Div(html.DivConfig{Class: "fastr-docs-site-header__brand fastr-docs-site-header__brand--desktop"}, brand),
+		html.Div(html.DivConfig{Class: "fastr-docs-site-header__brand fastr-docs-site-header__brand--mobile"}, mobileBrand),
+		primary,
+		html.Div(html.DivConfig{Class: "fastr-docs-site-header__right"},
+			html.Div(html.DivConfig{Class: "fastr-docs-site-header__bar-actions"}, actions), mobile),
+	)
 }
 
 // mobileNavTrigger builds the header's hamburger button. siteHeader renders
@@ -87,7 +95,7 @@ func (h *docsHeader) mobileNavTrigger(labels UIStrings, drawerName, localeDrawer
 	attrs := map[string]string{
 		"class":                          "fastr-docs-mobile-nav-trigger",
 		"type":                           "button",
-		"data-fui-open":                  drawerName,
+		"data-cui-open":                  drawerName,
 		"data-fastr-docs-global-drawer":  "fastr-docs-sections",
 		"data-fastr-docs-blog-drawer":    "fastr-docs-blog-sections",
 		"data-fastr-docs-blog-prefixes":  h.router.blogPrefixes(),
@@ -158,7 +166,7 @@ func (r *Router) headerVariantActiveScript() render.HTML {
     document.querySelectorAll('header nav a').forEach((link) => {
       const linkFamily = config.links[normalize(link.getAttribute('href'))];
       if (!linkFamily) return;
-      link.setAttribute('data-fui-activelink-skip', '');
+      link.setAttribute('data-cui-activelink-skip', '');
       if (family && linkFamily === family) {
         link.setAttribute('aria-current', 'page');
         link.classList.add('active');
@@ -437,6 +445,11 @@ func (s *docsSidebar) render(currentPath string) render.HTML {
 	return ui.Sidebar(cfg).Render()
 }
 
+type headerItem struct {
+	Label string
+	Href  string
+}
+
 // headerItems builds the primary nav for the page being read.
 //
 // Sections are keyed by variantFamily so a translated section does not appear
@@ -447,12 +460,12 @@ func (s *docsSidebar) render(currentPath string) render.HTML {
 // The labels stay in the language the sections were registered in. Translating
 // a route title is the project's call, not the framework's, and a partly
 // translated site is the normal case.
-func (r *Router) headerItems(currentPath string) []ui.SiteHeaderLink {
+func (r *Router) headerItems(currentPath string) []headerItem {
 	locale := ""
 	if current := r.routeAtPath(currentPath); current != nil {
 		locale = r.effectiveLocale(current)
 	}
-	items := make([]ui.SiteHeaderLink, 0, len(r.roots))
+	items := make([]headerItem, 0, len(r.roots))
 	seen := make(map[string]bool)
 	for _, route := range r.sorted(r.roots) {
 		if !r.routeVisible(route) {
@@ -474,7 +487,7 @@ func (r *Router) headerItems(currentPath string) []ui.SiteHeaderLink {
 			continue
 		}
 		seen[family] = true
-		items = append(items, ui.SiteHeaderLink{Label: chosen.Title, Href: target.Path, MatchPrefix: true})
+		items = append(items, headerItem{Label: chosen.Title, Href: target.Path})
 	}
 	return items
 }
@@ -567,12 +580,8 @@ func (r *Router) ensureCommandPalette() (render.HTML, *widget.Builder) {
 		Placeholder:  r.UIStrings().SearchPlaceholder,
 		TriggerLabel: r.UIStrings().OpenSearch,
 		Commands:     commands,
+		FallbackHref: commands[0].Href,
 	})
-	// GoFastr's native palette supplies Escape and backdrop dismissal. Add a
-	// visible close affordance as a later slot so the search input remains the
-	// first focus target when the modal reopens. CSS positions this control at
-	// the palette's top-right edge on both desktop and mobile.
-	palette.Slot("footer", docsCommandPaletteClose{label: r.UIStrings().CloseSearch})
 	r.commandPaletteVisible = r.searchTrigger("")
 	r.commandPalette = palette
 	return r.commandPaletteVisible, palette
@@ -603,8 +612,8 @@ func (r *Router) searchTrigger(currentPath string) render.HTML {
 		"class":                         "fastr-docs-command-trigger",
 		"aria-expanded":                 "false",
 		"aria-haspopup":                 "dialog",
-		"data-fui-open":                 "fastr-docs-command-palette",
-		"data-fui-shortcut-click":       "Meta+K",
+		"data-cui-open":                 "fastr-docs-command-palette",
+		"data-hui-shortcut-click":       "Meta+K",
 		"data-fastr-docs-backend":       string(r.SearchBackend()),
 		"data-fastr-docs-pagefind-path": r.PagefindPath(),
 		"data-fastr-docs-index-path":    r.SearchIndexPath(),
@@ -627,22 +636,6 @@ func (r *Router) searchTrigger(currentPath string) render.HTML {
 		render.Raw(`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.6 4.6"/></svg>`),
 		render.Tag("span", map[string]string{"class": "fastr-docs-command-trigger__label"}, render.Text(labels.Search)),
 		ui.ShortcutHint(ui.ShortcutHintConfig{Chord: "Mod+K", SROnlyLabel: labels.OpenSearch, Class: "fastr-docs-command-trigger__hint"}),
-	)
-}
-
-type docsCommandPaletteClose struct{ label string }
-
-func (c docsCommandPaletteClose) Render() render.HTML {
-	if c.label == "" {
-		c.label = defaultUIStrings.CloseSearch
-	}
-	return render.Tag("div", map[string]string{"class": "fastr-docs-command-palette__close-slot"},
-		render.Tag("button", map[string]string{
-			"type":            "button",
-			"class":           "fastr-docs-command-palette__close",
-			"data-fui-action": "close",
-			"aria-label":      c.label,
-		}, ui.Icon("close", ui.IconConfig{Size: "18"})),
 	)
 }
 
@@ -912,7 +905,7 @@ func (b navigationDrawerBody) Render() render.HTML {
 		// drawer slot uses; styles.go keys a block of drawer styling on
 		// it. ui.SidebarBody supplies the nav and the component style
 		// marker, and its own wrapper class is unstyled.
-		render.Tag("div", map[string]string{"class": "ui-sidebar ui-sidebar--drawer-body"}, ui.SidebarBody(b.cfg)),
+		render.Tag("div", map[string]string{"class": "fui-sidebar fui-sidebar--drawer-body"}, ui.SidebarBody(b.cfg)),
 	)
 }
 

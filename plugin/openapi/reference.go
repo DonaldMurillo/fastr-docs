@@ -580,7 +580,7 @@ func CSS() string {
 		".fastr-openapi-reference__index { display: grid; gap: 5px; }",
 		".fastr-openapi-reference__index a { display: flex; gap: 7px; padding: 7px; border-radius: 5px; color: var(--color-text-muted, #52525b); text-decoration: none; font-size: .78rem; } .fastr-openapi-reference__index code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }",
 		".fastr-openapi-reference__index a:hover, .fastr-openapi-reference__index a.is-active { background: var(--color-surface-soft, #f4f4f5); color: var(--color-primary, #4f46e5); }",
-		".fastr-openapi-reference__index .ui-anchored-rail__eyebrow { min-width: 34px; padding: 3px 4px; border-radius: 4px; background: var(--color-surface-soft, #f4f4f5); font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-align: center; }",
+		".fastr-openapi-reference__index .fui-anchored-rail__eyebrow { min-width: 34px; padding: 3px 4px; border-radius: 4px; background: var(--color-surface-soft, #f4f4f5); font-size: .62rem; font-weight: 700; letter-spacing: .04em; text-align: center; }",
 		".fastr-openapi-method { display: inline-flex; min-width: 38px; justify-content: center; padding: 3px 4px; border-radius: 4px; font-size: .65rem; font-weight: 700; letter-spacing: .04em; }",
 		".fastr-openapi-method--get { color: #287c54; background: #e7f5ed; }.fastr-openapi-method--post { color: #a65b1c; background: #fff0df; }.fastr-openapi-method--delete { color: #ad3b3b; background: #fde8e8; }",
 		".fastr-openapi-operation, .fastr-openapi-schema { margin-bottom: 12px; padding: 18px; border: 1px solid var(--color-border, #e4e4e7); border-radius: 8px; background: var(--color-surface, #fff); }",

@@ -53,7 +53,7 @@ func ExamplesCSS() string {
 .fastr-docs-example-screen__stats, .fastr-docs-example-screen__grid { display: grid; gap: 14px; }
 .fastr-docs-example-screen__stats { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 28px 0 40px; }
 .fastr-docs-example-screen__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
-.fastr-docs-example-screen__grid > [data-fui-comp="ui-card"] { height: 100%; }
+.fastr-docs-example-screen__grid > [data-cui-comp="ui-card"] { height: 100%; }
 .fastr-docs-example-screen__next { margin: 30px 0 0; color: var(--docs-muted); }
 .fastr-docs-example-screen__next a { color: var(--docs-orange-deep); }
 @media (max-width: 820px) { .fastr-docs-example-screen { padding-inline: 24px; } .fastr-docs-example-screen__stats, .fastr-docs-example-screen__grid { grid-template-columns: 1fr; } }

@@ -12,7 +12,7 @@ The default Router layout provides these native pieces:
 
 | Area | Components | Used for |
 | --- | --- | --- |
-| Site chrome | `SiteHeader`, `SiteFooter`, `DocLayout` | Brand, section navigation, article framing |
+| Site chrome | `app.NewLayout`, `Sidebar`, `AnchoredRail` | Shared layout, section navigation, table of contents |
 | Navigation | `Sidebar`, `AnchoredRail`, `TableOfContents`, `StepRail` | Route tree, in-page headings, guided sequences |
 | Search | `CommandPalette`, `GlobalSearch`, `SearchInput` | `Ctrl+K` or `⌘K` route search |
 | Utility | `ThemeToggle`, `BackToTop`, `SkipLink`, `Tooltip`, `Menu` | Theme, keyboard access, page controls |
@@ -32,9 +32,9 @@ job they do; the names are the public GoFastr constructors.
 | `AnchoredRail`, `StepRail`, `TableOfContents` | Sticky in-page, step, and heading navigation |
 | `BackToTop`, `SkipLink` | Long-page and keyboard navigation |
 | `CommandPalette`, `GlobalSearch`, `SearchInput`, `ShortcutHint` | Search, command access, and keyboard hints |
-| `DocLayout`, `Sidebar`, `SidebarBody` | Documentation page framing and responsive route navigation |
+| `app.NewLayout`, `Sidebar`, `SidebarBody` | Documentation page framing and responsive route navigation |
 | `Menu`, `Tooltip` | Compact menus and contextual help |
-| `SiteHeader`, `SiteFooter`, `ThemeToggle` | Site chrome, identity, and light/dark/auto mode |
+| `ThemeToggle` | Light, dark, and system color modes |
 
 ### Reading and technical content
 

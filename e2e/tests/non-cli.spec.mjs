@@ -5,7 +5,7 @@ const manualPage = (path = '/') => `${runtime().manualURL}${path}`;
 const isMobileProject = (testInfo) => testInfo.project.name === 'mobile-chromium';
 
 const openPrimaryNav = async (page, testInfo) => {
-  const nav = page.locator(isMobileProject(testInfo) ? 'nav.ui-site-header__mobile-links' : 'nav.ui-site-header__links');
+  const nav = page.locator(isMobileProject(testInfo) ? 'nav.fastr-docs-site-header__mobile-links' : 'nav.fastr-docs-site-header__links');
   if (isMobileProject(testInfo) && await nav.isHidden()) {
     await page.locator('summary[aria-label="Toggle navigation"]:visible').first().click();
   }
@@ -14,9 +14,9 @@ const openPrimaryNav = async (page, testInfo) => {
 };
 
 const openSectionNav = async (page, testInfo) => {
-  const nav = page.locator(isMobileProject(testInfo) ? '[data-fui-widget="fastr-docs-sections"]' : '.ui-sidebar__inline');
+  const nav = page.locator(isMobileProject(testInfo) ? '[data-cui-widget="fastr-docs-sections"]' : '.fui-sidebar__inline');
   if (isMobileProject(testInfo) && await nav.isHidden()) {
-    await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
+    await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
   }
   await expect(nav).toBeVisible();
   return nav;
@@ -30,49 +30,49 @@ test('hand-authored Router preserves nested navigation and typed screens', async
   await expect(page.getByRole('heading', { name: 'Next steps', exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Getting started', exact: true }).first()).toBeVisible();
   if (testInfo.project.name === 'mobile-chromium') {
-    const trigger = page.locator('[data-fui-open="fastr-docs-sections"]:visible').first();
+    const trigger = page.locator('[data-cui-open="fastr-docs-sections"]:visible').first();
     await expect(trigger).toBeVisible();
     await trigger.click();
-    const drawer = page.locator('[data-fui-widget="fastr-docs-sections"]');
+    const drawer = page.locator('[data-cui-widget="fastr-docs-sections"]');
     await expect(drawer.getByRole('link', { name: 'Framework lab', exact: true })).toBeVisible();
     await drawer.getByRole('link', { name: 'Framework lab', exact: true }).click();
     await expect(page).toHaveURL(/\/framework-lab\/?$/);
     await expect(page.locator('[data-testid="framework-lab"]')).toBeVisible();
   } else {
-    await expect(page.locator('nav.ui-site-header__links').getByRole('link', { name: 'Guides', exact: true })).toBeVisible();
-    await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/framework-lab"]')).toBeVisible();
-    await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/api-reference"]')).toBeVisible();
+    await expect(page.locator('nav.fastr-docs-site-header__links').getByRole('link', { name: 'Guides', exact: true })).toBeVisible();
+    await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/framework-lab"]')).toBeVisible();
+    await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/api-reference"]')).toBeVisible();
   }
   await page.keyboard.press('Control+K');
   const paletteInput = page.locator('#fastr-docs-command-palette-input:visible');
   await expect(paletteInput).toBeVisible();
   await paletteInput.fill('framework lab');
-  await page.locator('[role="option"][data-fui-push-state="/framework-lab"]:visible').click();
+  await page.locator('[role="option"][data-cui-push-state="/framework-lab"]:visible').click();
   await expect(page).toHaveURL(/\/framework-lab\/?$/);
   await page.goto(manualPage('/'));
   if (testInfo.project.name === 'mobile-chromium') {
-    await expect(page.locator('.ui-sidebar__inline')).toBeHidden();
+    await expect(page.locator('.fui-sidebar__inline')).toBeHidden();
   } else {
-    await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/framework-lab"]')).toBeVisible();
-    await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/api-reference"]')).toBeVisible();
+    await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/framework-lab"]')).toBeVisible();
+    await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/api-reference"]')).toBeVisible();
   }
 
   await page.goto(manualPage('/guides/getting-started'));
   await expect(page.getByRole('heading', { name: 'Getting started', exact: true })).toBeVisible();
   await expect(page.getByText('Manual component', { exact: true })).toBeVisible();
   await expect(page.locator('.fastr-docs-toc')).toContainText('Compose a route tree');
-  await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/framework-lab"]')).toHaveCount(0);
-  await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/api-reference"]')).toHaveCount(0);
+  await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/framework-lab"]')).toHaveCount(0);
+  await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/api-reference"]')).toHaveCount(0);
 
   await page.goto(manualPage('/framework-lab'));
   await expect(page.getByRole('heading', { name: 'Framework lab', exact: true })).toBeVisible();
   await expect(page.locator('[data-testid="framework-lab"]')).toBeVisible();
   if (testInfo.project.name === 'mobile-chromium') {
-    await expect(page.locator('[data-fui-widget="fastr-docs-sections"]')).toBeHidden();
+    await expect(page.locator('[data-cui-widget="fastr-docs-sections"]')).toBeHidden();
   } else {
-    await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/framework-lab"]')).toBeVisible();
+    await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/framework-lab"]')).toBeVisible();
   }
-  await expect(page.locator('.ui-sidebar__inline a.ui-sidebar__link[href="/api-reference"]')).toHaveCount(0);
+  await expect(page.locator('.fui-sidebar__inline a.fui-sidebar__link[href="/api-reference"]')).toHaveCount(0);
 });
 
 test('hand-authored command palette reopens after filtering', async ({ page }) => {
@@ -82,7 +82,7 @@ test('hand-authored command palette reopens after filtering', async ({ page }) =
   const firstInput = page.locator('#fastr-docs-command-palette-input:visible').first();
   await expect(firstInput).toBeVisible();
   // Searching swaps the static route list for ranked index results, which
-  // drops data-fui-static-options, so this matches the listbox itself.
+  // drops data-hui-combobox-static, so this matches the listbox itself.
   const options = page.locator('#fastr-docs-command-palette-input-listbox [role="option"]:visible');
 
   await firstInput.fill('framework');
@@ -93,7 +93,7 @@ test('hand-authored command palette reopens after filtering', async ({ page }) =
   const optionCount = await options.count();
   expect(optionCount).toBeGreaterThan(filteredCount);
   await firstInput.press('Escape');
-  await expect(page.locator('[data-fui-widget="fastr-docs-command-palette"]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-cui-widget="fastr-docs-command-palette"]:visible')).toHaveCount(0);
 
   await page.keyboard.press('Control+K');
   const secondInput = page.locator('#fastr-docs-command-palette-input:visible').first();
@@ -105,7 +105,7 @@ test('hand-authored navigation expands and selects the current nested page', asy
   await page.goto(manualPage('/guides/patterns'));
 
   const sidebar = await openSectionNav(page, testInfo);
-  const guides = sidebar.locator('summary.ui-sidebar__link').filter({ hasText: /^Guides$/ }).locator('xpath=..');
+  const guides = sidebar.locator('summary.fui-sidebar__link').filter({ hasText: /^Guides$/ }).locator('xpath=..');
 
   await expect(guides).toHaveAttribute('open', '');
   const patterns = guides.getByRole('link', { name: 'Patterns', exact: true });
@@ -116,10 +116,10 @@ test('hand-authored navigation expands and selects the current nested page', asy
 test('hand-authored route badges stay visible in desktop and mobile navigation', async ({ page }, testInfo) => {
   await page.goto(manualPage('/guides/patterns'));
 
-  const inline = page.locator('.ui-sidebar__inline');
+  const inline = page.locator('.fui-sidebar__inline');
   if (testInfo.project.name === 'mobile-chromium') {
-    await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
-    const drawer = page.locator('[data-fui-widget="fastr-docs-sections"]');
+    await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
+    const drawer = page.locator('[data-cui-widget="fastr-docs-sections"]');
     await expect(drawer.locator('.fastr-docs-nav-badge[data-badge-label="Popular"]')).toBeVisible();
     await expect(drawer.locator('.fastr-docs-nav-badge[data-badge-label="New"]')).toBeVisible();
     await expect(drawer.getByRole('link', { name: 'Patterns', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -153,17 +153,17 @@ test('hand-authored framework lab exercises interactive component behavior', asy
 
   const notifications = page.locator('#manual-notifications');
   await expect(notifications).toBeChecked();
-  await page.locator('label[for="manual-notifications"]').click();
+  await page.getByText('Enable notifications', { exact: true }).click();
   await expect(notifications).not.toBeChecked();
-  await page.locator('label[for="density--spacious"]').click();
-  await expect(page.locator('#density--spacious')).toBeChecked();
+  await page.getByText('Spacious', { exact: true }).click();
+  await expect(page.locator('input[name="density"][value="spacious"]')).toBeChecked();
 });
 
 test('hand-authored framework lab dismisses persistent feedback and preserves it on reload', async ({ page }) => {
   await page.goto(manualPage('/framework-lab'));
   const banner = page.locator('#manual-fixture-banner');
   await expect(banner).toBeVisible();
-  await banner.locator('[data-fui-banner-dismiss]').click();
+  await banner.locator('[data-hui-system-dismiss]').click();
   await expect(banner).toBeHidden();
 
   await page.reload();
@@ -188,9 +188,9 @@ test('hand-authored localized route family keeps its top navigation active', asy
   await page.goto(manualPage('/locales/fr/v2/guide'));
   if (isMobileProject(testInfo)) {
     const sidebar = await openSectionNav(page, testInfo);
-    const localized = sidebar.locator('summary.ui-sidebar__link').filter({ hasText: /^Localized guides$/ }).locator('xpath=..');
+    const localized = sidebar.locator('summary.fui-sidebar__link').filter({ hasText: /^Localized guides$/ }).locator('xpath=..');
     await expect(localized).toHaveAttribute('open', '');
-    await expect(localized.locator('a.ui-sidebar__link[href="/locales/fr/v2/guide"]')).toHaveAttribute('aria-current', 'page');
+    await expect(localized.locator('a.fui-sidebar__link[href="/locales/fr/v2/guide"]')).toHaveAttribute('aria-current', 'page');
     return;
   }
 
@@ -212,20 +212,21 @@ test('hand-authored form posts through the server and re-renders context', async
   await expect(page.locator('#manual-saved')).toContainText('native POST completed');
 });
 
-test('hand-authored content and data components expose usable controls', async ({ page }) => {
+test('hand-authored content and data components expose usable controls', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto(manualPage('/framework-lab'));
 
   await page.getByText('JSON', { exact: true }).click();
   await expect(page.getByText('{ "route": "/framework-lab" }', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Copy route', exact: true }).click();
-  const copyStatus = page.getByRole('button', { name: 'Copy route', exact: true }).locator('xpath=..').locator('[data-fui-copy-status]');
+  const copyStatus = page.getByRole('button', { name: 'Copy route', exact: true }).locator('xpath=..').locator('[data-hui-copy-status]');
   await expect(copyStatus).toHaveText('Copied');
 
-  await page.getByRole('button', { name: /next slide/i }).click();
+  await page.getByRole('button', { name: 'Go to slide 2', exact: true }).click();
   await expect(page.getByText('Framework-owned interaction.', { exact: true })).toBeVisible();
 
-  await page.locator('[data-fui-carousel-dot="2"]').click();
-  await expect(page.locator('[data-fui-carousel-dot="2"]')).toHaveAttribute('aria-current', 'true');
+  await page.locator('[data-hui-carousel-goto="2"]').click();
+  await expect(page.locator('[data-hui-carousel-goto="2"]')).toHaveAttribute('aria-current', 'true');
   await expect(page.getByText('Exportable PWA shell.', { exact: true })).toBeVisible();
 
   await expect(page.locator('#manual-table')).toBeVisible();
@@ -241,19 +242,19 @@ test('hand-authored form controls accept number, rating, and tag input interacti
   await expect(page.locator('#manual-sessions')).toHaveValue('8');
 
   const rating = page.locator('[name="rating"][value="5"]');
-  await page.locator('label[for="rating-5"]').click();
+  await page.locator('label[for="manual-rating-5"]').click();
   await expect(rating).toBeChecked();
 
-  const tags = page.locator('#manual-tags');
+  const tags = page.getByPlaceholder('Add a tag');
   await tags.fill('e2e');
   await tags.press('Enter');
   await expect(page.locator('input[name="tags"][value="e2e"]')).toHaveCount(1);
-  await expect(page.locator('.ui-tag-input__chip').filter({ hasText: 'e2e' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Remove e2e', exact: true })).toBeVisible();
 });
 
 test('hand-authored filter toolbar and sortable table preserve URL-driven state', async ({ page }, testInfo) => {
   await page.goto(manualPage('/framework-lab'));
-  await page.locator('#filter-search-q').fill('route');
+  await page.getByPlaceholder('Search fixture').fill('route');
   await page.locator('[name="status"]').selectOption('ready');
   await page.locator('[name="sort"]').selectOption('recent');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
@@ -270,8 +271,9 @@ test('hand-authored filter toolbar and sortable table preserve URL-driven state'
     await expect(page).toHaveURL(/\/framework-lab\?.*sort=name/);
     return;
   }
-  await page.locator('#manual-table a.ui-data-table__sort').first().click();
-  await expect(page).toHaveURL(/\/framework-lab\?sort=route&dir=asc$/);
+  await page.locator('#manual-table a.fui-data-table__sort').first().click();
+  await expect(page).toHaveURL(url => url.pathname === '/framework-lab' &&
+    url.searchParams.get('sort') === 'route' && url.searchParams.get('dir') === 'asc');
 });
 
 test('hand-authored OpenAPI, local PWA, and static export surfaces work', async ({ page, request }) => {

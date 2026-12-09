@@ -14,7 +14,7 @@ import (
 // presentation of the code-block copy affordance to match the docs shell's
 // icon-first form. Keeping that adapter here lets fastr-docs use the
 // released GoFastr API instead of requiring a framework fork or local replace.
-var docsCopyButton = regexp.MustCompile(`(?s)<button\b[^>]*\bclass="[^"]*\bui-copy-btn\b[^"]*"[^>]*>.*?</button>`)
+var docsCopyButton = regexp.MustCompile(`(?s)<button\b[^>]*\bclass="[^"]*\bfui-copy-btn\b[^"]*"[^>]*>.*?</button>`)
 
 func renderDocsMarkdown(source string, attrs map[string]string) render.HTML {
 	// Fences carrying options are lifted out first. GoFastr's parser would read
@@ -36,14 +36,13 @@ func iconOnlyCopyButton(button string) string {
 		return button
 	}
 	opening := button[:end]
-	if !strings.Contains(opening, "ui-copy-btn--icon") {
-		opening = strings.Replace(opening, `class="`, `class="ui-copy-btn--icon `, 1)
+	if !strings.Contains(opening, "fui-copy-btn--icon") {
+		opening = strings.Replace(opening, `class="`, `class="fui-copy-btn--icon `, 1)
 	}
 	if !strings.Contains(opening, "aria-label=") {
 		opening += ` aria-label="Copy to clipboard"`
 	}
 	return opening + `>` +
-		`<span class="ui-copy-btn__label" aria-hidden="true">⧉</span>` +
-		`<span class="ui-copy-btn__copied" aria-hidden="true">✓</span>` +
+		`<span class="fui-copy-btn__icon" aria-hidden="true">⧉</span>` +
 		`</button>`
 }

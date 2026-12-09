@@ -20,6 +20,8 @@ iconos de instalación generados, el runtime de la documentación, los registros
 de búsqueda, el runtime de OpenAPI, los recursos para agentes y los archivos
 públicos del proyecto.
 
+GoFastr v0.99.0 deja fuera de la caché del service worker el contenido que la paleta de búsqueda y el menú móvil cargan al abrirse. Tras recargar la página sin conexión, abrirlos puede requerir una conexión.
+
 ## Instalar y actualizar
 
 El host en vivo se puede instalar en `localhost` y en despliegues HTTPS porque

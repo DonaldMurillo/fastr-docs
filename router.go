@@ -24,8 +24,10 @@ import (
 
 	uiapp "github.com/DonaldMurillo/gofastr/core-ui/app"
 	"github.com/DonaldMurillo/gofastr/core-ui/component"
+	"github.com/DonaldMurillo/gofastr/core-ui/html"
 	"github.com/DonaldMurillo/gofastr/core-ui/widget"
 	"github.com/DonaldMurillo/gofastr/core-ui/widget/preset"
+	"github.com/DonaldMurillo/gofastr/core/middleware"
 	"github.com/DonaldMurillo/gofastr/core/render"
 	gofastrRouter "github.com/DonaldMurillo/gofastr/core/router"
 	"github.com/DonaldMurillo/gofastr/framework/ui"
@@ -868,7 +870,7 @@ func ContentSecurityPolicy(connectOrigins ...string) string {
 		seen[origin] = true
 		sources = append(sources, origin)
 	}
-	return "default-src 'self'; img-src 'self' data:; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; upgrade-insecure-requests; connect-src " + strings.Join(sources, " ")
+	return "default-src 'self'; img-src 'self' data:; object-src 'none'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; upgrade-insecure-requests; connect-src " + strings.Join(sources, " ") + "; " + middleware.TrustedTypesDirectives()
 }
 
 // WithContentSecurityPolicy replaces the default policy wholesale, for hosts
@@ -887,7 +889,11 @@ func (r *Router) ContentSecurityPolicy() string {
 	if r != nil && strings.TrimSpace(r.customCSP) != "" {
 		return r.customCSP
 	}
-	return ContentSecurityPolicy(r.ConnectOrigins()...)
+	policy := ContentSecurityPolicy(r.ConnectOrigins()...)
+	if r != nil && r.SearchBackend() == SearchBackendPagefind {
+		policy += "; script-src 'self' 'wasm-unsafe-eval'"
+	}
+	return policy
 }
 
 func normalizeConnectOrigin(raw string) string {
@@ -1898,7 +1904,12 @@ func (r *Router) Layout() *uiapp.Layout {
 			return layout
 		}
 	}
-	return uiapp.NewLayout("docs").WithHeader(&docsHeader{router: r})
+	return uiapp.NewLayout("docs", uiapp.LayoutSpec{}, func(ctx context.Context, tree *uiapp.LayoutTree) render.HTML {
+		return render.Join(
+			html.Header(html.HeaderConfig{Banner: true}, (&docsHeader{router: r}).RenderCtx(ctx)),
+			html.Div(html.DivConfig{Class: "layout-body"}, tree.Primary()),
+		)
+	})
 }
 
 func (r *Router) sectionLayout(route *Route) *uiapp.Layout {
@@ -1907,10 +1918,18 @@ func (r *Router) sectionLayout(route *Route) *uiapp.Layout {
 			return layout
 		}
 	}
+	name := sectionLayoutName(route)
+	sidebar := (&docsSidebar{router: r}).RenderCtx
 	if route != nil && route.Path != "/" && r.isBlogPrefix(route.Path) {
-		return uiapp.NewLayout("blog" + r.layoutLocaleSuffix(route)).WithSidebar(&blogSidebar{router: r, prefix: route.Path})
+		name = "blog"
+		sidebar = (&blogSidebar{router: r, prefix: route.Path}).RenderCtx
 	}
-	return uiapp.NewLayout(sectionLayoutName(route) + r.layoutLocaleSuffix(route)).WithSidebar(&docsSidebar{router: r})
+	return uiapp.NewLayout(name+r.layoutLocaleSuffix(route), uiapp.LayoutSpec{}, func(ctx context.Context, tree *uiapp.LayoutTree) render.HTML {
+		return html.Div(html.DivConfig{Class: "layout-body"},
+			html.Nav(html.NavConfig{Label: r.uiForRoute(route).Contents}, sidebar(ctx)),
+			tree.Primary(),
+		)
+	})
 }
 
 // layoutLocaleSuffix keys a section layout by the language of the pages it
@@ -2060,9 +2079,9 @@ func (s *screenMetadataComponent) ComponentID() string {
 
 // SetParams preserves dynamic route parameters when metadata requires a
 // wrapper around a GoFastr screen.
-func (s *screenMetadataComponent) ScreenTitle() string { return s.route.Title }
+func (s *screenMetadataComponent) ScreenTitle(context.Context) string { return s.route.Title }
 
-func (s *screenMetadataComponent) ScreenDescription() string {
+func (s *screenMetadataComponent) ScreenDescription(context.Context) string {
 	// The curated excerpt wins: it is the page's own summary of itself.
 	if excerpt := strings.TrimSpace(s.route.Metadata.Excerpt); excerpt != "" {
 		return excerpt
@@ -2235,8 +2254,8 @@ func pageSource(page *PageConfig) string {
 	return ""
 }
 
-func (p *pageComponent) ScreenTitle() string { return p.route.Title }
-func (p *pageComponent) ScreenDescription() string {
+func (p *pageComponent) ScreenTitle(context.Context) string { return p.route.Title }
+func (p *pageComponent) ScreenDescription(context.Context) string {
 	// The curated excerpt wins: it is the page's own summary of itself.
 	if excerpt := strings.TrimSpace(p.route.Metadata.Excerpt); excerpt != "" {
 		return excerpt

@@ -5,7 +5,7 @@ const selfPage = (path = '/') => `${runtime().selfURL}${path}`;
 const isMobileProject = (testInfo) => testInfo.project.name === 'mobile-chromium';
 
 const openPrimaryNav = async (page, testInfo) => {
-  const nav = page.locator(isMobileProject(testInfo) ? 'nav.ui-site-header__mobile-links' : 'nav.ui-site-header__links');
+  const nav = page.locator(isMobileProject(testInfo) ? 'nav.fastr-docs-site-header__mobile-links' : 'nav.fastr-docs-site-header__links');
   if (isMobileProject(testInfo) && await nav.isHidden()) {
     await page.locator('summary[aria-label="Toggle navigation"]:visible').first().click();
   }
@@ -14,9 +14,9 @@ const openPrimaryNav = async (page, testInfo) => {
 };
 
 const openSectionNav = async (page, testInfo) => {
-  const nav = page.locator(isMobileProject(testInfo) ? '[data-fui-widget="fastr-docs-sections"]' : '.ui-sidebar__inline');
+  const nav = page.locator(isMobileProject(testInfo) ? '[data-cui-widget="fastr-docs-sections"]' : '.fui-sidebar__inline');
   if (isMobileProject(testInfo) && await nav.isHidden()) {
-    await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
+    await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
   }
   await expect(nav).toBeVisible();
   return nav;
@@ -25,9 +25,9 @@ const openSectionNav = async (page, testInfo) => {
 // Each blog collection has its own drawer; the English one keeps the short
 // name, a second collection's is derived from its prefix.
 const openBlogNav = async (page, testInfo, drawer = 'fastr-docs-blog-sections') => {
-  const nav = page.locator(isMobileProject(testInfo) ? `[data-fui-widget="${drawer}"]` : '[data-fui-layout^="blog"] .ui-sidebar__inline');
+  const nav = page.locator(isMobileProject(testInfo) ? `[data-cui-widget="${drawer}"]` : '[data-cui-layout^="blog"] .fui-sidebar__inline');
   if (isMobileProject(testInfo) && await nav.isHidden()) {
-    await page.locator(`[data-fui-open="${drawer}"]:visible`).first().click();
+    await page.locator(`[data-cui-open="${drawer}"]:visible`).first().click();
   }
   await expect(nav).toBeVisible();
   return nav;
@@ -47,12 +47,12 @@ test('self-hosted docs connect the landing page, route groups, and command palet
   await expect(page).toHaveURL(/\/docs\/?$/);
   await expect(page.getByRole('heading', { name: 'Documentation', exact: true })).toBeVisible();
   const sectionNav = await openSectionNav(page, testInfo);
-  const documentationGroup = sectionNav.locator('details.ui-sidebar__group').filter({ hasText: /^Documentation/ });
+  const documentationGroup = sectionNav.locator('details.fui-sidebar__group').filter({ hasText: /^Documentation/ });
   await expect(documentationGroup).toHaveAttribute('open', '');
 
-  const buildGroup = sectionNav.locator('summary.ui-sidebar__link').filter({ hasText: /^Build$/ }).locator('xpath=..');
-  await buildGroup.locator('summary.ui-sidebar__link').click();
-  await buildGroup.locator('a.ui-sidebar__link[href="/docs/build/framework-ui"]').click();
+  const buildGroup = sectionNav.locator('summary.fui-sidebar__link').filter({ hasText: /^Build$/ }).locator('xpath=..');
+  await buildGroup.locator('summary.fui-sidebar__link').click();
+  await buildGroup.locator('a.fui-sidebar__link[href="/docs/build/framework-ui"]').click();
   await expect(page).toHaveURL(/\/docs\/build\/framework-ui\/?$/);
   await expect(page.getByRole('heading', { name: 'Framework UI', exact: true })).toBeVisible();
   await expect(page.getByText('Site chrome', { exact: true })).toBeVisible();
@@ -81,13 +81,13 @@ test('self-hosted docs connect the landing page, route groups, and command palet
     await expect(activeHeaderNav.getByRole('link', { name: 'Documentation', exact: true })).toHaveAttribute('aria-current', 'page');
   }
   const activeSectionNav = await openSectionNav(page, testInfo);
-  await expect(activeSectionNav.locator('a.ui-sidebar__link[href="/docs/getting-started"]')).toHaveAttribute('aria-current', 'page');
+  await expect(activeSectionNav.locator('a.fui-sidebar__link[href="/docs/getting-started"]')).toHaveAttribute('aria-current', 'page');
 
   await page.keyboard.press('Control+K');
   const paletteInput = page.locator('#fastr-docs-command-palette-input:visible').first();
   await expect(paletteInput).toBeVisible();
   await paletteInput.fill('playground');
-  await page.locator('[role="option"][data-fui-push-state="/examples/playground"]:visible').click();
+  await page.locator('[role="option"][data-cui-push-state="/examples/playground"]:visible').click();
   await expect(page).toHaveURL(/\/examples\/playground\/?$/);
 });
 
@@ -125,14 +125,15 @@ test('self-hosted navigation opens the active nested route without overflow', as
   await expect.poll(() => toc.inputValue()).toBe('#header-groups-are-not-duplicate-sidebar-items');
 });
 
-test('self-hosted blog archive and RSS feed share the Router content', async ({ page, request }, testInfo) => {
+test('self-hosted blog archive and RSS feed share the Router content', async ({ page, request, context }, testInfo) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: undefined });
     Object.defineProperty(navigator, 'clipboard', { configurable: true, writable: true, value: { writeText: async () => {} } });
   });
   await page.goto(selfPage('/blog'));
   await expect(page.locator('h1').filter({ hasText: 'Blog' })).toBeVisible();
-  await expect(page.locator('[data-fui-layout^="blog"]')).toBeVisible();
+  await expect(page.locator('[data-cui-layout^="blog"]')).toBeVisible();
   const blogNav = await openBlogNav(page, testInfo);
   await expect(blogNav.getByRole('link', { name: 'All posts', exact: true })).toHaveAttribute('aria-current', 'page');
   if (isMobileProject(testInfo)) {
@@ -155,7 +156,7 @@ test('self-hosted blog archive and RSS feed share the Router content', async ({ 
   await expect(article.locator('h1')).toHaveAttribute('id', /-title$/);
   await expect(article.locator('time[datetime="2026-08-28"]')).toBeVisible();
   await expect(article.locator('[data-fastr-docs-share]')).toHaveAttribute('aria-label', 'Share this post');
-  await expect(article.locator('[data-fui-copy-text-from]')).toHaveAttribute('aria-label', 'Copy link');
+  await expect(article.getByRole('button', { name: 'Copy link', exact: true })).toBeVisible();
   await expect(article.locator('[data-fastr-docs-share-target]')).toContainText('/blog/route-tree');
   await expect(page.locator('.fastr-docs-blog-post__related')).toContainText('A publication surface of its own');
   await expect(article.locator('.fastr-docs-blog-post__tags a[href="/blog/tags/architecture"]')).toBeVisible();
@@ -172,8 +173,8 @@ test('self-hosted blog archive and RSS feed share the Router content', async ({ 
   await page.evaluate(() => { navigator.share = async () => {}; });
   await article.locator('[data-fastr-docs-share]').click();
   await expect(article.locator('[data-fastr-docs-share-status]')).toHaveText('Post shared');
-  await article.locator('[data-fui-copy-text-from]').click();
-  await expect(article.locator('[data-fui-copy-status]')).toHaveText('Link copied');
+  await article.getByRole('button', { name: 'Copy link', exact: true }).click();
+  await expect(article.locator('[data-hui-copy-status]')).toHaveText('Link copied');
 
   const post = await request.get(selfPage('/blog/route-tree'));
   expect(post.ok()).toBeTruthy();
@@ -234,13 +235,15 @@ test('the diagram frame carries its own policy and the page does not', async ({ 
   expect(adapter.headers()['cross-origin-resource-policy']).not.toBe('cross-origin');
 });
 
-// The frame used to pull all 3.4MB of Mermaid, once per frame, because every
-// diagram type was in one file. Splitting it means a flowchart fetches the
-// flowchart code and nothing else.
+// Both examples are flowcharts. Each frame loads Mermaid's shared code and
+// the flowchart chunk, with the other diagram types staying on the server.
 test('a diagram fetches only the chunks it needs', async ({ page }) => {
   let bytes = 0;
+  const chunks = new Set();
   page.on('response', async (r) => {
-    if (!r.url().includes('__fastr-docs/mermaid')) return;
+    const { pathname } = new URL(r.url());
+    if (!pathname.startsWith('/__fastr-docs/mermaid/')) return;
+    chunks.add(pathname.split('/').at(-1));
     try { bytes += (await r.body()).length; } catch {}
   });
 
@@ -250,10 +253,11 @@ test('a diagram fetches only the chunks it needs', async ({ page }) => {
     { timeout: 20_000 }).toContain('height');
   await page.waitForTimeout(1500);
 
-  // Two frames, each an isolated origin that cannot reuse the other's download.
-  // Before splitting this page transferred 6.9MB.
-  expect(bytes).toBeLessThan(3_000_000);
-  expect(bytes).toBeGreaterThan(100_000);
+  expect([...chunks].some((name) => name.startsWith('flowDiagram-'))).toBe(true);
+  expect([...chunks].filter((name) => /^(sequence|gantt|pie|quadrant)Diagram-/.test(name))).toEqual([]);
+  // Each frame is an isolated origin. Mermaid 12.4.1 transfers about 3.6 MB across both.
+  expect(bytes).toBeLessThan(4_000_000);
+  expect(bytes).toBeGreaterThan(0);
 });
 
 test('a diagram falls back to its source without JavaScript', async ({ browser }) => {
@@ -382,7 +386,7 @@ test('the renderer arrives when math does, including after a client-side navigat
 test('every Markdown component is shown with its source', async ({ page }) => {
   await page.goto(selfPage('/docs/build/components'));
   const state = await page.evaluate(() => {
-    const blocks = [...document.querySelectorAll('pre.ui-code-block__body')].map((p) => p.textContent);
+    const blocks = [...document.querySelectorAll('pre.fui-code-block__body')].map((p) => p.textContent);
     return {
       withSource: blocks.filter((b) => b.includes('{{<')).length,
       // GoFastr's parser reads only three fence characters, so an example that
@@ -406,11 +410,11 @@ test('every Markdown component is shown with its source', async ({ page }) => {
 test('the chrome is translated on a translated page', async ({ page }) => {
   await page.goto(selfPage('/es/docs/getting-started'));
   const es = await page.evaluate(() => ({
-    contents: document.querySelector('.ui-sidebar__title')?.textContent?.trim(),
+    contents: document.querySelector('.fui-sidebar__title')?.textContent?.trim(),
     search: document.querySelector('.fastr-docs-command-trigger__label')?.textContent?.trim(),
     switcherLabel: document.querySelector('.fastr-docs-variant-select__label')?.textContent?.trim(),
     switcher: [...(document.querySelector('[data-docs-variant-select=locale]')?.options || [])].map((o) => o.getAttribute('data-docs-variant-label') || o.textContent),
-    navTabs: [...document.querySelectorAll('.ui-site-header__links a')].map((a) => a.textContent.trim()),
+    navTabs: [...document.querySelectorAll('.fastr-docs-site-header__links a')].map((a) => a.textContent.trim()),
   }));
   expect(es.contents).toBe('Contenido');
   expect(es.search).toBe('Buscar');
@@ -425,7 +429,7 @@ test('the chrome is translated on a translated page', async ({ page }) => {
 
   await page.goto(selfPage('/docs/getting-started'));
   const en = await page.evaluate(() => ({
-    contents: document.querySelector('.ui-sidebar__title')?.textContent?.trim(),
+    contents: document.querySelector('.fui-sidebar__title')?.textContent?.trim(),
     switcherLabel: document.querySelector('.fastr-docs-variant-select__label')?.textContent?.trim(),
   }));
   expect(en.contents).toBe('Contents');
@@ -437,7 +441,7 @@ test('the language selector moves between translations of the same page', async 
   await page.selectOption('[data-docs-variant-select=locale]', { value: '/es/docs/getting-started' });
   await page.waitForURL('**/es/docs/getting-started');
   await expect(page.locator('h1')).toContainText('Primeros pasos');
-  await expect(page.locator('.ui-sidebar__title')).toContainText('Contenido');
+  await expect(page.locator('.fui-sidebar__title')).toContainText('Contenido');
 });
 
 // The Spanish tree is the worked example for translating a fastr-docs site, so
@@ -454,7 +458,7 @@ test('the Spanish tree is a complete worked example', async ({ page }) => {
     const response = await page.goto(selfPage(path));
     expect(response.status(), path).toBe(200);
     const state = await page.evaluate(() => ({
-      sidebar: document.querySelector('.ui-sidebar__title')?.textContent?.trim(),
+      sidebar: document.querySelector('.fui-sidebar__title')?.textContent?.trim(),
       selector: [...(document.querySelector('[data-docs-variant-select=locale]')?.options || [])].map((o) => o.getAttribute('data-docs-variant-label') || o.textContent),
     }));
     expect(state.sidebar, path).toBe('Contenido');
@@ -473,11 +477,10 @@ test('a translated slug pairs with its original through translation_of', async (
   const spanish = await page.evaluate(() => ({
     options: [...document.querySelector('[data-docs-variant-select=locale]').options].map((o) => o.getAttribute('data-docs-variant-label') || o.textContent),
     hreflang: document.querySelector('link[rel="alternate"][hreflang="en"]')?.getAttribute('href'),
-    nav: [...document.querySelectorAll('.ui-site-header__links a[aria-current="page"]')].map((a) => a.textContent.trim()),
   }));
   expect(spanish.options).toEqual(['English', 'Español']);
   expect(spanish.hreflang).toBe('/examples/route-tree');
-  expect(spanish.nav).toEqual(['Ejemplos']);
+  await expect.poll(() => page.locator('.fastr-docs-site-header__links a[aria-current="page"]').allTextContents()).toEqual(['Ejemplos']);
 
   await page.selectOption('[data-docs-variant-select=locale]', { value: '/examples/route-tree' });
   await page.waitForURL('**/examples/route-tree');
@@ -498,7 +501,7 @@ test('the Spanish blog is a blog in Spanish', async ({ page }, testInfo) => {
   await expect(page.locator('h1').filter({ hasText: 'Blog' })).toBeVisible();
   const state = await page.evaluate(() => ({
     lang: document.documentElement.lang,
-    layout: document.querySelector('[data-fui-layout^="blog"]')?.getAttribute('data-fui-layout'),
+    layout: document.querySelector('[data-cui-layout^="blog"]')?.getAttribute('data-cui-layout'),
     feed: document.querySelector('.fastr-docs-blog__feed-link')?.getAttribute('href'),
     hreflang: document.querySelector('link[rel="alternate"][hreflang="en"]')?.getAttribute('href'),
     selector: [...(document.querySelector('[data-docs-variant-select=locale]')?.options || [])].map((o) => o.value),
@@ -541,7 +544,7 @@ test('the header follows the page across client-side navigations', async ({ page
   const chrome = () => page.evaluate(() => ({
     path: location.pathname,
     lang: document.documentElement.lang,
-    tabs: [...document.querySelectorAll('.ui-site-header__links a')].map((a) => a.textContent.trim()),
+    tabs: [...document.querySelectorAll('.fastr-docs-site-header__links a')].map((a) => a.textContent.trim()),
     selector: [...(document.querySelector('[data-docs-variant-select=locale]')?.options || [])].map((o) => o.value),
     search: document.querySelector('.fastr-docs-command-trigger__label')?.textContent.trim(),
     loads: performance.getEntriesByType('navigation').length,
@@ -551,7 +554,7 @@ test('the header follows the page across client-side navigations', async ({ page
   expect((await chrome()).tabs).toContain('Documentación');
 
   // Same language: the selector must aim at the new page, not the old one.
-  await page.locator('.ui-site-header__links a', { hasText: 'Blog' }).first().click();
+  await page.locator('.fastr-docs-site-header__links a', { hasText: 'Blog' }).first().click();
   await page.waitForURL(/\/es\/blog\/?$/);
   await expect.poll(async () => (await chrome()).selector).toEqual(['/blog', '/es/blog']);
 
@@ -562,7 +565,7 @@ test('the header follows the page across client-side navigations', async ({ page
   // English header server-side. (The header-follows-swap mechanism itself
   // is covered by the same-language legs above, which copy tabs, selector,
   // and search label through the same syncChrome path.)
-  await page.locator('.ui-site-header__links a', { hasText: 'Referencia de la API de ejemplo' }).first().click();
+  await page.locator('.fastr-docs-site-header__links a', { hasText: 'Referencia de la API de ejemplo' }).first().click();
   await page.waitForURL(/\/es\/api-reference\/?$/);
   await expect.poll(async () => (await chrome()).selector).toEqual(['/api-reference', '/es/api-reference']);
   await page.selectOption('[data-docs-variant-select=locale]', { value: '/api-reference' });
@@ -613,9 +616,9 @@ test('the translated i18n guide reads as Spanish throughout', async ({ page }) =
 test('choosing Spanish replaces the whole site, not just the article', async ({ page }) => {
   await page.goto(selfPage('/es/docs/build/math'));
   const es = await page.evaluate(() => ({
-    nav: [...document.querySelectorAll('.ui-site-header__links a')].map((a) => a.textContent.trim()),
-    navHrefs: [...document.querySelectorAll('.ui-site-header__links a')].map((a) => a.getAttribute('href')),
-    groups: [...document.querySelectorAll('.ui-sidebar li')].map((li) => li.firstElementChild?.textContent?.trim()),
+    nav: [...document.querySelectorAll('.fastr-docs-site-header__links a')].map((a) => a.textContent.trim()),
+    navHrefs: [...document.querySelectorAll('.fastr-docs-site-header__links a')].map((a) => a.getAttribute('href')),
+    groups: [...document.querySelectorAll('.fui-sidebar li')].map((li) => li.firstElementChild?.textContent?.trim()),
   }));
   // A translated section is swapped for its translation, and points into it.
   expect(es.nav).toContain('Documentación');
@@ -631,7 +634,7 @@ test('choosing Spanish replaces the whole site, not just the article', async ({ 
 
   await page.goto(selfPage('/docs/build/math'));
   const en = await page.evaluate(() =>
-    [...document.querySelectorAll('.ui-site-header__links a')].map((a) => a.textContent.trim()));
+    [...document.querySelectorAll('.fastr-docs-site-header__links a')].map((a) => a.textContent.trim()));
   expect(en).toContain('Documentation');
   expect(en).toContain('Examples');
 });
@@ -654,7 +657,7 @@ test('the Spanish sidebar mirrors the English one', async ({ page }) => {
   const read = async (path) => {
     await page.goto(selfPage(path));
     return page.evaluate(() => {
-      const links = [...document.querySelectorAll('.ui-sidebar a')];
+      const links = [...document.querySelectorAll('.fui-sidebar a')];
       return { count: links.length, first: { label: links[0]?.textContent.trim(), href: links[0]?.getAttribute('href') } };
     });
   };
@@ -667,7 +670,7 @@ test('the Spanish sidebar mirrors the English one', async ({ page }) => {
   expect(es.first).toEqual({ label: 'Inicio', href: '/es' });
 
   await page.goto(selfPage('/es/docs/build/math'));
-  const labels = await page.evaluate(() => [...document.querySelectorAll('.ui-sidebar a')].map((a) => a.textContent.trim()));
+  const labels = await page.evaluate(() => [...document.querySelectorAll('.fui-sidebar a')].map((a) => a.textContent.trim()));
   // "Español" was the locale home showing up as a section of the site.
   expect(labels).not.toContain('Español');
   expect(labels).toContain('Primeros pasos');
@@ -679,11 +682,11 @@ test('the Spanish sidebar mirrors the English one', async ({ page }) => {
 // widths the sidebar lives inside a drawer.
 test('the home link keeps a Spanish reader in Spanish', async ({ page }) => {
   await page.goto(selfPage('/es/docs/build/math'));
-  const href = await page.locator('.ui-sidebar a').first().getAttribute('href');
+  const href = await page.locator('.fui-sidebar a').first().getAttribute('href');
   expect(href).toBe('/es');
 
   await page.goto(selfPage(href));
-  await expect(page.locator('.ui-sidebar__title')).toContainText('Contenido');
+  await expect(page.locator('.fui-sidebar__title')).toContainText('Contenido');
   await expect(page.locator('h1')).toContainText('árbol de rutas');
 });
 
@@ -695,14 +698,14 @@ test('the mobile drawer speaks the language of the page', async ({ page }, testI
   await page.goto(selfPage('/es/docs/getting-started'));
 
   const trigger = page.locator('.fastr-docs-mobile-nav-trigger:visible').first();
-  await expect(trigger).toHaveAttribute('data-fui-open', 'fastr-docs-sections-es');
+  await expect(trigger).toHaveAttribute('data-cui-open', 'fastr-docs-sections-es');
   await trigger.click();
 
-  const drawer = page.locator('[data-fui-widget="fastr-docs-sections-es"]');
+  const drawer = page.locator('[data-cui-widget="fastr-docs-sections-es"]');
   await expect(drawer).toBeVisible();
-  await expect(drawer.locator('.ui-sidebar__title')).toHaveText('Contenido');
+  await expect(drawer.locator('.fui-sidebar__title')).toHaveText('Contenido');
   await expect(drawer.getByRole('link', { name: 'Inicio', exact: true })).toHaveAttribute('href', '/es');
-  const navHrefs = await drawer.locator('a.ui-sidebar__link').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+  const navHrefs = await drawer.locator('a.fui-sidebar__link').evaluateAll((links) => links.map((a) => a.getAttribute('href')));
   expect(navHrefs.length).toBeGreaterThan(0);
   for (const href of navHrefs) expect(href.startsWith('/es'), href).toBe(true);
   // The runtime syncs a locale drawer the same as the default one: the page
@@ -735,7 +738,7 @@ test('the API reference is translated with its section', async ({ page }) => {
   await expect(page.locator('.fastr-openapi-operation__summary').first()).toHaveText('Listar proyectos');
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute('href', '/api-reference');
   // The header tab swaps with the reader's language like every other section.
-  const nav = await page.evaluate(() => [...document.querySelectorAll('.ui-site-header__links a')].map((a) => a.textContent.trim()));
+  const nav = await page.evaluate(() => [...document.querySelectorAll('.fastr-docs-site-header__links a')].map((a) => a.textContent.trim()));
   expect(nav).toContain('Referencia de la API de ejemplo');
   // The language selector crosses back to the English original.
   await expect(page.locator('[data-docs-variant-select=locale]').first()).toHaveValue('/es/api-reference');
@@ -750,16 +753,16 @@ test('the API reference is translated with its section', async ({ page }) => {
 test('the pager is translated and does not cross languages', async ({ page }) => {
   await page.goto(selfPage('/es/docs/build/diagrams'));
   const es = await page.evaluate(() => ({
-    dirs: [...document.querySelectorAll('.ui-doc-layout__pager-dir')].map((e) => e.textContent.trim()),
-    hrefs: [...document.querySelectorAll('.ui-doc-layout__prev, .ui-doc-layout__next')].map((a) => a.getAttribute('href')),
+    dirs: [...document.querySelectorAll('.fastr-docs-doc-layout__pager-dir')].map((e) => e.textContent.trim()),
+    hrefs: [...document.querySelectorAll('.fastr-docs-doc-layout__prev, .fastr-docs-doc-layout__next')].map((a) => a.getAttribute('href')),
   }));
   expect(es.dirs).toEqual(['← Anterior', 'Siguiente →']);
   expect(es.hrefs.every((h) => h.startsWith('/es/'))).toBe(true);
 
   await page.goto(selfPage('/docs/build/diagrams'));
   const en = await page.evaluate(() => ({
-    dirs: [...document.querySelectorAll('.ui-doc-layout__pager-dir')].map((e) => e.textContent.trim()),
-    hrefs: [...document.querySelectorAll('.ui-doc-layout__prev, .ui-doc-layout__next')].map((a) => a.getAttribute('href')),
+    dirs: [...document.querySelectorAll('.fastr-docs-doc-layout__pager-dir')].map((e) => e.textContent.trim()),
+    hrefs: [...document.querySelectorAll('.fastr-docs-doc-layout__prev, .fastr-docs-doc-layout__next')].map((a) => a.getAttribute('href')),
   }));
   expect(en.dirs).toEqual(['← Previous', 'Next →']);
   expect(en.hrefs.some((h) => h.startsWith('/es/'))).toBe(false);
@@ -774,9 +777,9 @@ test('search results stay in the language of the page', async ({ page }) => {
     await page.locator('.fastr-docs-command-trigger:visible').first().click();
     await page.locator('#fastr-docs-command-palette-input:visible').first().fill('router');
     await expect.poll(async () => page.evaluate(() =>
-      document.querySelectorAll('[role="option"][data-fui-push-state]').length), { timeout: 15_000 }).toBeGreaterThan(0);
+      document.querySelectorAll('[role="option"][data-cui-push-state]').length), { timeout: 15_000 }).toBeGreaterThan(0);
     return page.evaluate(() =>
-      [...document.querySelectorAll('[role="option"][data-fui-push-state]')].map((o) => o.getAttribute('data-fui-push-state')));
+      [...document.querySelectorAll('[role="option"][data-cui-push-state]')].map((o) => o.getAttribute('data-cui-push-state')));
   };
 
   const spanish = await search('/es/docs/build/math');
@@ -811,7 +814,7 @@ test('the search modal opens in the language of the page', async ({ page }) => {
     await expect(page.locator('#fastr-docs-command-palette-input')).toBeVisible();
     return page.evaluate(() => ({
       placeholder: document.getElementById('fastr-docs-command-palette-input')?.getAttribute('placeholder'),
-      close: document.querySelector('.fastr-docs-command-palette__close')?.getAttribute('aria-label'),
+      close: document.querySelector('.fui-cmd-palette__close')?.getAttribute('aria-label'),
     }));
   };
   const es = await openPalette('/es/docs/build/math');

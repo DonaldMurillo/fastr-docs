@@ -3,7 +3,7 @@
 // Code splitting is the point of this build. Mermaid loads each diagram type
 // through a dynamic import, so with format 'esm' and splitting on, esbuild
 // emits them as separate chunks and the frame downloads only the ones a
-// diagram actually uses instead of all 3.4MB.
+// diagram actually uses.
 //
 // That matters more here than in a normal page. Every frame is a distinct
 // opaque origin, so it gets its own HTTP cache partition: two diagrams on a

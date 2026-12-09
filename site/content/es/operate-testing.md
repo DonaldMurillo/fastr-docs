@@ -23,9 +23,11 @@ aportaciones de plugin inválidas.
 
 ## Comprobaciones en el navegador
 
+Usa Node.js 24 para las comprobaciones en el navegador.
+
 ```sh
 cd e2e
-npm install
+npm ci
 npx playwright install chromium
 npm test
 ```

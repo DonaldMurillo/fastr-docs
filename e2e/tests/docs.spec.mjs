@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const isMobileProject = (testInfo) => testInfo.project.name === 'mobile-chromium';
 
 const openPrimaryNav = async (page, testInfo) => {
-  const nav = page.locator(isMobileProject(testInfo) ? 'nav.ui-site-header__mobile-links' : 'nav.ui-site-header__links');
+  const nav = page.locator(isMobileProject(testInfo) ? 'nav.fastr-docs-site-header__mobile-links' : 'nav.fastr-docs-site-header__links');
   if (isMobileProject(testInfo) && await nav.isHidden()) {
     await page.locator('summary[aria-label="Toggle navigation"]:visible').first().click();
   }
@@ -12,9 +12,9 @@ const openPrimaryNav = async (page, testInfo) => {
 };
 
 const openSectionNav = async (page, testInfo) => {
-  const nav = page.locator(isMobileProject(testInfo) ? '[data-fui-widget="fastr-docs-sections"]' : '.ui-sidebar__inline');
+  const nav = page.locator(isMobileProject(testInfo) ? '[data-cui-widget="fastr-docs-sections"]' : '.fui-sidebar__inline');
   if (isMobileProject(testInfo) && await nav.isHidden()) {
-    await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
+    await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
   }
   await expect(nav).toBeVisible();
   return nav;
@@ -42,9 +42,9 @@ test('local search returns a route and opens it', async ({ page }) => {
   const input = page.locator('#fastr-docs-command-palette-input:visible').first();
   await expect(input).toBeVisible();
   await input.fill('getting started');
-  const result = page.locator('[role="option"][data-fui-push-state="/docs/getting-started"]:visible').first();
+  const result = page.locator('[role="option"][data-cui-push-state="/docs/getting-started"]:visible').first();
   await expect(result).toContainText('Getting started');
-  await expect(result).toHaveAttribute('data-fui-push-state', '/docs/getting-started');
+  await expect(result).toHaveAttribute('data-cui-push-state', '/docs/getting-started');
   await result.click();
   await expect(page).toHaveURL(/\/docs\/getting-started\/?$/);
 });
@@ -105,7 +105,7 @@ test('top navigation exposes the top-level documentation groups', async ({ page 
   await page.goto('/docs');
   if (isMobileProject(testInfo)) {
     const sidebar = await openSectionNav(page, testInfo);
-    const documentation = sidebar.locator('details.ui-sidebar__group > summary').filter({ hasText: /^Documentation$/ });
+    const documentation = sidebar.locator('details.fui-sidebar__group > summary').filter({ hasText: /^Documentation$/ });
     const documentationGroup = documentation.locator('..');
     await expect(documentationGroup).toHaveAttribute('open', '');
     await expect(documentationGroup.getByRole('link', { name: 'Getting started', exact: true })).toBeVisible();
@@ -125,7 +125,7 @@ test('top navigation exposes the top-level documentation groups', async ({ page 
   await expect(page).toHaveURL(/\/api-reference\/?$/);
   await expect(page.getByRole('heading', { name: 'API reference', exact: true })).toBeVisible();
   await expect(page.locator('.layout-docs-api')).toBeVisible();
-  await expect(page.locator('[data-fui-screen-group="/api-reference/"]')).toBeVisible();
+  await expect(page.locator('[data-cui-screen-group="/api-reference/"]')).toBeVisible();
 
   await openPrimaryNav(page, testInfo);
   await nav.getByRole('link', { name: 'Examples', exact: true }).click();
@@ -180,15 +180,15 @@ test('the generated playground exercises typed framework controls', async ({ pag
 
   const counter = page.getByRole('group', { name: 'Counter' });
   await counter.getByRole('button', { name: 'Increment', exact: true }).click();
-  await expect(counter.getByRole('status')).toHaveText('1');
+  await expect(counter.locator('.fui-counter__value')).toHaveText('1');
 
   const notifications = page.locator('#playground-notifications');
   await expect(notifications).toBeChecked();
   await page.getByText('Enable notifications', { exact: true }).click();
   await expect(notifications).not.toBeChecked();
 
-  const spacious = page.locator('#playground-density--spacious');
-  await page.locator('label[for="playground-density--spacious"]').click();
+  const spacious = page.locator('input[name="playground-density"][value="spacious"]');
+  await page.getByText('Spacious', { exact: true }).click();
   await expect(spacious).toBeChecked();
 
   await page.getByText('Show the design rule', { exact: true }).click();
@@ -202,14 +202,14 @@ test('documentation article chrome supports breadcrumbs and route paging', async
   await expect(crumbs.getByRole('link', { name: 'Documentation', exact: true })).toBeVisible();
   await expect(crumbs.getByText('Getting started', { exact: true })).toBeVisible();
 
-  const next = page.locator('.ui-doc-layout__next');
+  const next = page.locator('.fastr-docs-doc-layout__next');
   await expect(next).toBeVisible();
   await expect(next).toContainText('The router');
   await next.click();
   await expect(page).toHaveURL(/\/docs\/concepts\/router\/?$/);
   await expect(page.getByRole('heading', { name: 'The router', exact: true })).toBeVisible();
 
-  const previous = page.locator('.ui-doc-layout__prev');
+  const previous = page.locator('.fastr-docs-doc-layout__prev');
   await expect(previous).toContainText('Getting started');
   await previous.click();
   await expect(page).toHaveURL(/\/docs\/getting-started\/?$/);
@@ -218,10 +218,10 @@ test('documentation article chrome supports breadcrumbs and route paging', async
 test('route paging expands and selects the destination sidebar section', async ({ page }, testInfo) => {
   if (isMobileProject(testInfo)) {
     await page.goto('/docs/build/screens');
-    await page.locator('.ui-doc-layout__next').click();
+    await page.locator('.fastr-docs-doc-layout__next').click();
     await expect(page).toHaveURL(/\/docs\/build\/framework-ui\/?$/);
     const drawer = await openSectionNav(page, testInfo);
-    const buildSummary = drawer.locator('details.ui-sidebar__group > summary').filter({ hasText: /^Build$/ });
+    const buildSummary = drawer.locator('details.fui-sidebar__group > summary').filter({ hasText: /^Build$/ });
     const buildGroup = buildSummary.locator('..');
     await expect(buildGroup).toHaveAttribute('open', '');
     await expect(buildGroup.getByRole('link', { name: 'Framework UI', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -230,7 +230,7 @@ test('route paging expands and selects the destination sidebar section', async (
 
   await page.goto('/docs/build/screens');
 
-  const buildSummary = page.locator('.ui-sidebar__inline details.ui-sidebar__group > summary').filter({ hasText: /^Build$/ });
+  const buildSummary = page.locator('.fui-sidebar__inline details.fui-sidebar__group > summary').filter({ hasText: /^Build$/ });
   const buildGroup = buildSummary.locator('..');
   await expect(buildSummary).toBeVisible();
   if (await buildGroup.getAttribute('open') !== null) {
@@ -238,7 +238,7 @@ test('route paging expands and selects the destination sidebar section', async (
   }
   await expect(buildGroup).not.toHaveAttribute('open', '');
 
-  await page.locator('.ui-doc-layout__next').click();
+  await page.locator('.fastr-docs-doc-layout__next').click();
   await expect(page).toHaveURL(/\/docs\/build\/framework-ui\/?$/);
   await expect(page.getByRole('heading', { name: 'Framework UI', exact: true })).toBeVisible();
   await expect(buildGroup).toHaveAttribute('open', '');
@@ -246,7 +246,7 @@ test('route paging expands and selects the destination sidebar section', async (
 
   await buildSummary.click();
   await expect(buildGroup).not.toHaveAttribute('open', '');
-  await page.locator('.ui-doc-layout__prev').click();
+  await page.locator('.fastr-docs-doc-layout__prev').click();
   await expect(page).toHaveURL(/\/docs\/build\/screens\/?$/);
   await expect(buildGroup).toHaveAttribute('open', '');
   await expect(buildGroup.getByRole('link', { name: 'Screens and components', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -261,8 +261,8 @@ test('generated Markdown can render a registered typed content component', async
 test('framed code cards stay compact and keep the code body flush at the top', async ({ page }) => {
   await page.goto('/docs/operate/search');
 
-  const card = page.locator('.ui-markdown [data-fui-comp="ui-code-block"]').first();
-  const body = card.locator('.ui-code-block__body');
+  const card = page.locator('.fui-markdown [data-cui-comp="ui-code-block"]').first();
+  const body = card.locator('.fui-code-block__body');
   await expect(card).toBeVisible();
   await expect(body).toHaveCSS('border-top-left-radius', '0px');
   await expect(body).toHaveCSS('border-top-right-radius', '0px');
@@ -280,7 +280,7 @@ test('top navigation keeps its section active on nested documentation pages', as
   await page.goto('/docs/getting-started');
   if (isMobileProject(testInfo)) {
     const sidebar = await openSectionNav(page, testInfo);
-    const documentation = sidebar.locator('details.ui-sidebar__group > summary').filter({ hasText: /^Documentation$/ });
+    const documentation = sidebar.locator('details.fui-sidebar__group > summary').filter({ hasText: /^Documentation$/ });
     const documentationGroup = documentation.locator('..');
     await expect(documentationGroup).toHaveAttribute('open', '');
     await expect(documentationGroup.getByRole('link', { name: 'Getting started', exact: true })).toHaveAttribute('aria-current', 'page');
@@ -299,37 +299,37 @@ test('top navigation keeps its section active on nested documentation pages', as
 test('nested documentation is represented once and opens for the active route', async ({ page }, testInfo) => {
   await page.goto('/docs');
   const firstSidebar = await openSectionNav(page, testInfo);
-  const indexGroup = firstSidebar.locator('details.ui-sidebar__group').filter({ hasText: 'Documentation' });
+  const indexGroup = firstSidebar.locator('details.fui-sidebar__group').filter({ hasText: 'Documentation' });
   await expect(indexGroup).toHaveAttribute('open', '');
   await expect(indexGroup.getByRole('link', { name: 'Getting started', exact: true })).toBeVisible();
 
   await page.goto('/docs/getting-started');
 
   const sidebar = await openSectionNav(page, testInfo);
-  const groups = sidebar.locator('details.ui-sidebar__group').filter({ hasText: 'Documentation' });
+  const groups = sidebar.locator('details.fui-sidebar__group').filter({ hasText: 'Documentation' });
   await expect(groups).toHaveCount(1);
-  await expect(groups.locator(':scope > .ui-sidebar__sublist > .ui-sidebar__item')).toHaveCount(5);
+  await expect(groups.locator(':scope > .fui-sidebar__sublist > .fui-sidebar__item')).toHaveCount(5);
   await expect(groups.getByRole('link', { name: 'Getting started', exact: true })).toBeVisible();
   for (const label of ['Concepts', 'Build', 'Operate', 'Collaborate']) {
     await expect(groups.getByText(label, { exact: true })).toBeVisible();
   }
   await expect(groups).toHaveAttribute('open', '');
   if (!isMobileProject(testInfo)) {
-    await expect(sidebar.locator('a.ui-sidebar__link[href="/api-reference"]')).toHaveCount(0);
+    await expect(sidebar.locator('a.fui-sidebar__link[href="/api-reference"]')).toHaveCount(0);
   }
 
   await page.goto('/examples/route-tree');
   const examplesSidebar = await openSectionNav(page, testInfo);
-  await expect(examplesSidebar.locator('a.ui-sidebar__link[href="/examples/playground"]')).toBeVisible();
+  await expect(examplesSidebar.locator('a.fui-sidebar__link[href="/examples/playground"]')).toBeVisible();
   if (!isMobileProject(testInfo)) {
-    await expect(examplesSidebar.locator('details.ui-sidebar__group').filter({ hasText: 'Documentation' })).toHaveCount(0);
+    await expect(examplesSidebar.locator('details.fui-sidebar__group').filter({ hasText: 'Documentation' })).toHaveCount(0);
   }
 
   await page.goto('/api-reference');
   const apiSidebar = await openSectionNav(page, testInfo);
-  await expect(apiSidebar.locator('a.ui-sidebar__link[href="/api-reference"]')).toBeVisible();
+  await expect(apiSidebar.locator('a.fui-sidebar__link[href="/api-reference"]')).toBeVisible();
   if (!isMobileProject(testInfo)) {
-    await expect(apiSidebar.locator('details.ui-sidebar__group').filter({ hasText: 'Documentation' })).toHaveCount(0);
+    await expect(apiSidebar.locator('details.fui-sidebar__group').filter({ hasText: 'Documentation' })).toHaveCount(0);
   }
 });
 
@@ -344,7 +344,7 @@ test('theme choice changes the document and persists across navigation', async (
   if (await mobileHeader.count()) {
     await mobileHeader.click();
   }
-  await page.locator('[data-fui-theme-toggle]:visible').first().click();
+  await page.locator('[data-hui-theme-toggle]:visible').first().click();
   await expect.poll(() => root.getAttribute('data-color-scheme')).not.toBe(before);
   const after = await root.getAttribute('data-color-scheme');
   await page.goto('/docs');
@@ -384,7 +384,7 @@ test('responsive in-page navigation uses a dropdown selector', async ({ page }) 
 
   await page.setViewportSize({ width: 740, height: 780 });
   await page.goto('/docs/getting-started');
-  await expect(page.locator('.layout-docs .ui-sidebar__inline')).toBeHidden();
+  await expect(page.locator('.layout-docs .fui-sidebar__inline')).toBeHidden();
   await expect(page.locator('.fastr-docs-mobile-nav-trigger').first()).toBeVisible();
   await expect(page.locator('h1')).toBeInViewport();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
@@ -393,9 +393,9 @@ test('responsive in-page navigation uses a dropdown selector', async ({ page }) 
   await page.goto('/docs/getting-started');
   await expect(page.locator('[data-docs-toc-select]')).toBeVisible();
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await expect(page.locator('.fastr-docs-toc-select .ui-select__label')).toHaveCSS('display', 'block');
-  await expect(page.locator('.ui-doc-layout__crumbs')).toHaveCSS('padding-top', '0px');
-  const narrowSelect = await page.locator('.fastr-docs-toc-select .ui-select__input').boundingBox();
+  await expect(page.locator('.fastr-docs-toc-select .fui-field__label')).toHaveCSS('display', 'block');
+  await expect(page.locator('.fastr-docs-doc-layout__crumbs')).toHaveCSS('padding-top', '0px');
+  const narrowSelect = await page.locator('.fastr-docs-toc-select select.fui-select').boundingBox();
   const narrowCard = await page.locator('.fastr-docs-toc-select').boundingBox();
   expect(narrowSelect?.width ?? 0).toBeGreaterThan((narrowCard?.width ?? 0) - 32);
 });
@@ -403,7 +403,7 @@ test('responsive in-page navigation uses a dropdown selector', async ({ page }) 
 test('in-page navigation remains usable after client-side page navigation', async ({ page }) => {
   await page.setViewportSize({ width: 910, height: 812 });
   await page.goto('/docs/operate/offline');
-  await page.locator('.ui-sidebar__link[href="/docs/operate/search"]').click();
+  await page.locator('.fui-sidebar__link[href="/docs/operate/search"]').click();
   await expect(page).toHaveURL(/\/docs\/operate\/search\/?$/);
 
   const select = page.locator('select[data-docs-toc-select]');
@@ -417,7 +417,7 @@ test('white-label docs chrome keeps the sidebar and in-page rail readable', asyn
   await page.goto('/docs/getting-started');
 
   if (isMobileProject(testInfo)) {
-    await expect(page.locator('.layout-docs .ui-sidebar__inline')).toBeHidden();
+    await expect(page.locator('.layout-docs .fui-sidebar__inline')).toBeHidden();
     await expect(page.locator('[data-docs-toc-select]')).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const tocBox = await page.locator('.fastr-docs-toc-select').boundingBox();
@@ -429,8 +429,8 @@ test('white-label docs chrome keeps the sidebar and in-page rail readable', asyn
   }
 
   const sidebar = page.locator('.layout-docs .layout-body > nav').first();
-  const sidebarTitle = page.locator('.layout-docs .ui-sidebar__title').first();
-  const sidebarNav = page.locator('.layout-docs .ui-sidebar__nav').first();
+  const sidebarTitle = page.locator('.layout-docs .fui-sidebar__title').first();
+  const sidebarNav = page.locator('.layout-docs .fui-sidebar__nav').first();
   const documentLayout = page.locator('.fastr-docs-doc-layout');
   const toc = page.locator('.fastr-docs-toc');
   const sidebarBox = await sidebar.boundingBox();
@@ -443,7 +443,7 @@ test('white-label docs chrome keeps the sidebar and in-page rail readable', asyn
   expect(sidebarBox?.width).toBeLessThanOrEqual(280);
   expect((sidebarNavBox?.y ?? 0) - (sidebarTitleBox?.y ?? 0)).toBeLessThan(140);
   expect(documentBox?.width).toBeGreaterThan(700);
-  const articleBox = await page.locator('.ui-markdown').boundingBox();
+  const articleBox = await page.locator('.fui-markdown').boundingBox();
   expect(articleBox?.width).toBeGreaterThan(600);
   expect(tocBox?.width).toBeGreaterThanOrEqual(150);
   expect((tocBox?.y ?? 0) - (documentBox?.y ?? 0)).toBeGreaterThanOrEqual(0);
@@ -467,12 +467,12 @@ test('documentation surfaces keep semantic landmarks and keyboard access', async
   }).length);
   expect(unnamedButtons).toBe(0);
   if (testInfo.project.name === 'mobile-chromium') {
-    await page.locator('[data-fui-open="fastr-docs-sections"]:visible').first().click();
-    await expect(page.locator('[data-fui-widget="fastr-docs-sections"]')).toBeVisible();
+    await page.locator('[data-cui-open="fastr-docs-sections"]:visible').first().click();
+    await expect(page.locator('[data-cui-widget="fastr-docs-sections"]')).toBeVisible();
   } else {
     await page.keyboard.press('Control+K');
     await expect(page.locator('#fastr-docs-command-palette-input:visible')).toBeVisible();
-    await page.locator('[data-fui-backdrop="fastr-docs-command-palette"]:visible').click({ position: { x: 4, y: 4 } });
+    await page.mouse.click(4, 4);
     await expect(page.locator('#fastr-docs-command-palette-input:visible')).toBeHidden();
   }
 });

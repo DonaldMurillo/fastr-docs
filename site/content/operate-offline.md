@@ -37,7 +37,7 @@ The first command shows the release migrations between the version in `go.mod` a
 
 ## Understand the boundary
 
-Markdown pages, navigation, local search, and exported UI can work offline. Interactive API requests still need a network and a reachable server. The OpenAPI console reports that limitation when no server URL is configured.
+The static worker caches exported pages and their ordinary navigation links. GoFastr v0.99.0 keeps lazily loaded widget markup outside the service-worker cache, so opening the search palette or a mobile drawer after an offline reload can require a connection. Interactive API requests also need a reachable server. The OpenAPI console reports that limitation when no server URL is configured.
 
 ## Keep the cache intentional
 

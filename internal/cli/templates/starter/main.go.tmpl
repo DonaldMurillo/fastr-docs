@@ -54,7 +54,7 @@ func main() {
 		if err := rewriteRuntimeURLs(dir, base, built.router.AssetPrefix()); err != nil {
 			panic(err)
 		}
-		if err := fastrdocs.RewriteStaticCSP(dir, fastrdocs.ContentSecurityPolicy(built.serverConnectOrigins...)); err != nil {
+		if err := fastrdocs.RewriteStaticCSP(dir, built.router.ContentSecurityPolicy()); err != nil {
 			panic(err)
 		}
 		fmt.Println("static site exported to " + dir)
@@ -91,7 +91,6 @@ type generatedSite struct {
 	server         *framework.App
 	router         *fastrdocs.Router
 	rss            []byte
-	serverConnectOrigins []string
 	notFound       fastrdocs.NotFoundScreen
 	notFoundCSS    string
 	manifestBody   []byte
@@ -159,7 +158,7 @@ func buildSite() (*generatedSite, error) {
 		framework.WithConfig(framework.AppConfig{
 			Name: {{goString .SiteName}},
 			SecurityHeaders: middleware.SecurityHeadersConfig{
-				ContentSecurityPolicy: fastrdocs.ContentSecurityPolicy(router.ConnectOrigins()...),
+				ContentSecurityPolicy: router.ContentSecurityPolicy(),
 			},
 		}),
 		framework.WithMCP(),
@@ -200,7 +199,7 @@ func buildSite() (*generatedSite, error) {
 	if err != nil {
 		return nil, err
 	}
-return &generatedSite{server: server, router: router, rss: rss, serverConnectOrigins: router.ConnectOrigins(), notFound: notFound, notFoundCSS: router.CSS() + "\n" + router.BrandCSS(), manifestBody: manifestBody}, nil
+return &generatedSite{server: server, router: router, rss: rss, notFound: notFound, notFoundCSS: router.CSS() + "\n" + router.BrandCSS(), manifestBody: manifestBody}, nil
 }
 
 

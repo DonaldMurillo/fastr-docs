@@ -172,7 +172,7 @@ func TestMarkdownBlogRegistersPublicationViewsAndUsesBlogTemplate(t *testing.T) 
 		`<article `,
 		`aria-labelledby="fastr-docs-blog-share-blog-2026-08-01-router-title"`,
 		`data-fastr-docs-share=""`,
-		`data-fui-copy-text-from="#fastr-docs-blog-share-blog-2026-08-01-router"`,
+		`data-hui-copy-target="fastr-docs-blog-share-blog-2026-08-01-router"`,
 		`class="fastr-docs-blog-post__related"`,
 		`/blog/authors/core-team`,
 		`What changed`,

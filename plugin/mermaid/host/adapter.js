@@ -87,8 +87,7 @@
     }
   }
 
-  // The bundle behind each frame is 3.4MB, so a frame is created only when its
-  // diagram approaches the viewport.
+  // Each frame loads Mermaid, so create it when its diagram approaches the viewport.
   //
   // iframe loading="lazy" is not enough on its own: Chrome's threshold is
   // generous enough that both diagrams on a normal page load immediately, which

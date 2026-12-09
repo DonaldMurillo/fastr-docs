@@ -58,8 +58,7 @@ const (
 		"base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
 
 	// assetCache is a year. The frame addresses these by content hash, so a
-	// rebuild changes the URL rather than needing a revalidation round trip on
-	// a 3.4MB file.
+	// rebuild changes the URLs of updated chunks.
 	assetCache = "public, max-age=31536000, immutable"
 	// documentCache keeps the frame document itself revalidated, because it is
 	// what carries the current hashes.

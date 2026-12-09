@@ -35,7 +35,7 @@ test('a static page does not load its component stylesheets twice', async ({ pag
   expect(new Set(sheets).size, sheets.join('\n')).toBe(sheets.length);
   // The persistent sidebar is hidden on the mobile project, where the
   // title measures 0; either way it must not be stretched.
-  const titleHeight = await page.evaluate(() => document.querySelector('.ui-sidebar__title')?.offsetHeight ?? 0);
+  const titleHeight = await page.evaluate(() => document.querySelector('.fui-sidebar__title')?.offsetHeight ?? 0);
   expect(titleHeight).toBeLessThan(80);
 });
 
@@ -60,7 +60,7 @@ test('search results below the prefix link below the prefix', async ({ page }) =
   await expect.poll(async () => page.evaluate(() =>
     document.querySelectorAll('[role="option"][id^="fastr-docs-command-palette-list-opt-pagefind-"]').length), { timeout: 15_000 }).toBeGreaterThan(0);
   const targets = await page.evaluate(() =>
-    [...document.querySelectorAll('[role="option"][id^="fastr-docs-command-palette-list-opt-pagefind-"]')].map((o) => o.getAttribute('data-fui-push-state')));
+    [...document.querySelectorAll('[role="option"][id^="fastr-docs-command-palette-list-opt-pagefind-"]')].map((o) => o.getAttribute('data-cui-push-state')));
   expect(targets.every((u) => u.startsWith('/prefix/es/') || u === '/prefix/es')).toBe(true);
   // Following one lands on a page, not a 404.
   await page.locator('[role="option"][id^="fastr-docs-command-palette-list-opt-pagefind-"]').first().click();
@@ -75,7 +75,7 @@ test('navigation below the prefix stays client-side', async ({ page }, testInfo)
   test.skip(testInfo.project.name === 'mobile-chromium', 'the runtime decides per link, not per viewport; the desktop header is the surface under test');
   await page.goto(prefixed('/docs/getting-started/'), { waitUntil: 'networkidle' });
   await page.evaluate(() => { window.__fastrDocsProbe = 1; });
-  await page.locator('nav.ui-site-header__links a').filter({ hasText: 'Blog' }).first().click();
+  await page.locator('nav.fastr-docs-site-header__links a').filter({ hasText: 'Blog' }).first().click();
   await page.waitForURL(/\/prefix\/blog\/?$/);
   await expect(page.locator('h1').filter({ hasText: 'Blog' })).toBeVisible();
   // A full load would have reset the window.
@@ -87,9 +87,9 @@ test('the sidebar and header know which page is active below the prefix', async 
   await page.goto(prefixed('/es/docs/getting-started/'));
   // The runtime applies both after load, so poll rather than read once.
   await expect.poll(() => page.evaluate(() =>
-    [...document.querySelectorAll('.ui-sidebar__link[aria-current="page"]')].map((a) => a.getAttribute('href')))).toContain('/prefix/es/docs/getting-started');
+    [...document.querySelectorAll('.fui-sidebar__link[aria-current="page"]')].map((a) => a.getAttribute('href')))).toContain('/prefix/es/docs/getting-started/');
   // The desktop nav and the mobile drawer nav are both in the page; the
   // project decides which one is visible.
   await expect.poll(() => page.evaluate(() =>
-    [...document.querySelectorAll('.ui-site-header__links a[aria-current="page"], .ui-site-header__mobile-links a[aria-current="page"]')].map((a) => a.textContent.trim()))).toContain('Documentación');
+    [...document.querySelectorAll('.fastr-docs-site-header__links a[aria-current="page"], .fastr-docs-site-header__mobile-links a[aria-current="page"]')].map((a) => a.textContent.trim()))).toContain('Documentación');
 });

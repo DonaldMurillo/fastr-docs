@@ -37,7 +37,8 @@ function load() {
   document.head.appendChild(link);
 
   const script = document.createElement('script');
-  script.src = DIR + 'katex.js';
+  const renderer = DIR + 'katex.js';
+  script.src = window.__gofastr?._scriptURL?.(renderer) ?? renderer;
   script.defer = true;
   document.head.appendChild(script);
 }

@@ -57,7 +57,11 @@ test('static export keeps the navigable docs and PWA surfaces', async ({ request
   expect(serviceWorkerText).toContain('gofastr-pwa-static-');
   expect(serviceWorkerText).toContain('/__fastr-docs/search.json');
   expect(serviceWorkerText).toContain('/pagefind/pagefind.js');
-  expect(serviceWorkerText).toContain('fastr-docs-sections/chrome');
+  expect(serviceWorkerText).toContain('/__gofastr/widgets.json');
+  const widgetCatalog = await request.get(staticURL + '/__gofastr/widgets.json');
+  const drawer = (await widgetCatalog.json()).find(widget => widget.cfg.name === 'fastr-docs-sections');
+  expect(drawer?.cfg.chromePath).toBeTruthy();
+  expect((await request.get(staticURL + drawer.cfg.chromePath)).ok()).toBeTruthy();
 
   const exportManifest = await request.get(staticURL + '/__fastr-docs/manifest.json');
   expect(exportManifest.ok()).toBeTruthy();
@@ -93,7 +97,7 @@ test('static Pagefind search feeds the native command palette', async ({ page })
   const input = page.locator('#fastr-docs-command-palette-input:visible').first();
   await expect(input).toBeVisible();
   await input.fill('getting started');
-  const result = page.locator('[role="option"][data-fui-push-state*="/docs/getting-started"]:visible').first();
+  const result = page.locator('[role="option"][data-cui-push-state*="/docs/getting-started"]:visible').first();
   await expect(result).toContainText('Getting started');
   await result.click();
   await expect(page).toHaveURL(/\/docs\/getting-started\/?$/);
@@ -106,7 +110,7 @@ test('static blog search filters the publication without a server round trip', a
   await expect(input).toBeVisible();
   await input.fill('first');
   await page.getByRole('button', { name: 'Search', exact: true }).click();
-  await expect(page).toHaveURL(/\/blog\/search\?q=first$/);
+  await expect(page).toHaveURL(/\/blog\/search\/?\?q=first$/);
   await expect(page.locator('[data-fastr-docs-blog-search-item]:not([hidden])')).toHaveCount(1);
   await expect(page.locator('[data-fastr-docs-blog-search-item]:not([hidden])')).toContainText('Your first post');
   await expect(page.locator('[data-fastr-docs-blog-search-summary]')).toContainText('1 matches');

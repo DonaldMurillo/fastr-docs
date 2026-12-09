@@ -3,8 +3,6 @@ package docs
 import (
 	"strings"
 	"testing"
-
-	"github.com/DonaldMurillo/gofastr/framework/ui"
 )
 
 // localeSite mirrors the shape a partly translated site has: an English tree
@@ -330,7 +328,7 @@ func TestThePagerStaysInTheReadersLanguage(t *testing.T) {
 	if pager == nil {
 		t.Fatal("no pager for /es/guide")
 	}
-	html := string(ui.DocPrevNext(*pager))
+	html := string(renderDocPager(*pager))
 	if strings.Contains(html, "/guide\"") || strings.Contains(html, ">Guide<") {
 		t.Fatalf("the Spanish pager points into the English tree: %s", html)
 	}

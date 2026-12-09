@@ -107,8 +107,7 @@ func TestRuntimeAssetsCarryTheFrameAndAdapter(t *testing.T) {
 		}
 	}
 	// The bundle is split, so the entry is small and the diagram types sit in
-	// chunks beside it. Both halves of that need asserting: a single 3.4MB file
-	// would pass a total-size check just as well.
+	// chunks beside it. Check the entry size and the presence of other chunks.
 	if len(assets[EntryPath]) > 100_000 {
 		t.Fatalf("entry module is %d bytes; the bundle is not split", len(assets[EntryPath]))
 	}

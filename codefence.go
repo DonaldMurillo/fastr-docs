@@ -233,7 +233,7 @@ func parseHighlightRanges(spec string, into map[int]bool) {
 func renderCodeFence(fence codeFence) render.HTML {
 	lines := ui.HighlightLines(fence.code, fence.language)
 	if len(fence.highlight) > 0 {
-		// CodeBlock wraps each entry in its own .ui-code-block__line span and
+		// CodeBlock wraps each entry in its own .fui-code-block__line span and
 		// gives no way to mark one, so the emphasis has to live inside the
 		// line, styled from styles.go.
 		for i := range lines {
